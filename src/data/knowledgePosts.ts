@@ -92,7 +92,7 @@ export const knowledgePosts: KnowledgePost[] = [
       <p>值得一提的是被譽為「節能神器」的<strong><a href="/products/honeycomb-blinds/">風琴簾</a></strong>（蜂巢簾）。其獨特的六角形蜂巢結構，不僅美觀，更能在中空層留住靜止空氣，有效阻絕室外高溫或冷空氣，具備極佳的恆溫與隔斷噪音效果。</p>
 
       <h2>特殊環境專用：醫院窗簾的嚴格標準</h2>
-      <p>除了居家窗簾，醫療、長照或部分商業空間通常需要先確認安全、維護與施工條件。規劃<strong><a href="/products/hospital-curtains/">醫院隔簾</a></strong>時，防焰、抗菌與耐洗條件應依本案實際選用布料的標示及供應商文件核對；頂部通風網與施工方式則依場域需求確認。</p>
+      <p>除了居家窗簾，醫療、長照或部分商業空間通常需要先確認安全、維護與施工條件。規劃<strong><a href="/products/hospital-curtains/">醫院隔簾</a></strong>時，每組隔簾對應防焰標籤及證明；抗菌可依需求加價，確認布樣後提供該款相關證明。耐洗條件、頂部通風網與施工方式應依所選材料及場域需求確認，可參考<a href="/cases/">施工案例</a>。</p>
     `
   },
   {
@@ -271,7 +271,7 @@ export const knowledgePosts: KnowledgePost[] = [
   {
     id: 'curtain-price-guide-2026',
     title: '窗簾價格多少合理？2026 窗簾價格、窗簾安裝費用與試算指南',
-    description: '想知道窗簾價格多少合理、窗簾價格與窗簾安裝費用怎麼看？先看 2026 合理價格、試算差異與訂製窗簾報價，再用窗簾計算機估價。',
+    description: '比較窗簾價格與安裝費用：了解材料、基本安裝、車馬費及現場條件，再以相同尺寸線上試算並安排丈量報價。',
     category: 'budgeting',
     tags: ['窗簾價格多少合理', '窗簾價格', '訂製窗簾價格', '窗簾價格試算', '百葉窗價格試算', '窗簾安裝費用', '窗簾訂做價格', '訂做窗簾價格', '窗簾報價', '捲簾', '風琴簾'],
     date: '2026-05-21',
@@ -288,7 +288,7 @@ export const knowledgePosts: KnowledgePost[] = [
       },
         {
           question: '窗簾安裝費用會另外加嗎？',
-          answer: '多數品項會把基本安裝費用納入估價，但若遇到高樓特殊施工、偏遠區或客製配件，仍可能有額外費用，需丈量後確認。'
+          answer: '請分別確認試算或報價是否包含基本安裝及車馬費；高樓特殊施工、偏遠地區或客製配件可能另計，仍需丈量後確認。'
         },
       {
         question: '窗簾價格多少合理？2026 要怎麼判斷？',
@@ -296,7 +296,7 @@ export const knowledgePosts: KnowledgePost[] = [
       },
       {
         question: '窗簾價格和窗簾安裝費用要分開看嗎？',
-        answer: '建議一起看。合理窗簾價格應同時包含材料、軌道或五金、基本安裝費用與現場施工條件；若只比材料單價，正式報價常會和線上試算產生落差。'
+        answer: '建議逐項確認材料、軌道或五金、基本安裝及車馬費是否包含在報價內，並核對特殊施工條件；正式報價仍需丈量確認。'
       },
       {
         question: '實木百葉窗價格試算適合用在哪些空間？',
@@ -304,7 +304,7 @@ export const knowledgePosts: KnowledgePost[] = [
       },
       {
         question: '百葉窗價格試算和窗簾價格試算要看哪一頁？',
-        answer: '若要先比較捲簾、鋁百葉、風琴簾與實木百葉，建議先看本篇價格表抓行情，再到窗簾計算機輸入尺寸做百葉窗價格試算與窗簾價格試算；若已鎖定百葉，可再進鋁百葉產品頁看葉片與安裝費差異。'
+        answer: '若要先比較捲簾、鋁百葉、風琴簾與實木百葉，建議先看本篇比較各款式的選購條件，再到窗簾計算機輸入相同尺寸試算；若已鎖定百葉，可再進鋁百葉產品頁看葉片與安裝條件。'
       },
       {
         question: '訂製窗簾價格為什麼不能只看單價？',
@@ -312,70 +312,48 @@ export const knowledgePosts: KnowledgePost[] = [
       },
       {
         question: '台北、中正區、板橋窗簾價格試算要看哪裡？',
-        answer: '建議先看本篇價格指南抓到品項區間，再切到台北、中正區或板橋地區頁，最後用線上估價工具輸入尺寸並安排到府丈量。'
+        answer: '建議先看本篇價格指南比較報價條件，再切到台北、中正區或板橋地區頁，最後用線上估價工具輸入尺寸並安排到府丈量。'
       }
     ],
     contentHtml: `
-        <p><strong>判斷窗簾價格多少合理，最快的方式是先看行情，再用同尺寸做窗簾價格試算。</strong>本文是價格行情與預算比較指南，不取代首頁的窗簾推薦／訂製服務入口，也不取代單一產品頁的材質與安裝條件。本文整理 2026 捲簾、鋁百葉、風琴簾、實木百葉、無縫紗簾與訂製窗簾價格區間，並直接標出合理價格、窗簾安裝費用、試算差異與丈量時最容易影響報價的條件。</p>
+        <p><strong>判斷窗簾價格是否合適，先用相同尺寸比較款式，再逐項核對材料、基本安裝、車馬與現場施工費用。</strong>本文說明影響訂製窗簾、捲簾及百葉窗報價的條件；線上試算供初步預算參考，正式報價仍依實際選材及丈量確認。</p>
         <p>若你是從<strong>窗簾價格</strong>、<strong>窗簾價格試算</strong>或<strong>窗簾安裝費用</strong>搜尋進來，建議先看下方價格比較段落，再開啟<strong><a href="/calculator/">線上估價工具</a></strong>輸入尺寸；若需要窗簾推薦、訂製流程或到府丈量，請回到<strong><a href="/">首頁服務入口</a></strong>。若已鎖定品項，請直接查看<strong><a href="/products/roller-blinds/">捲簾產品與安裝條件</a></strong>、<strong><a href="/products/aluminum-blinds/">鋁百葉防潮與安裝條件</a></strong>、<strong><a href="/products/wooden-blinds/">實木百葉材質與安裝條件</a></strong>；若在台北、中正區、板橋或鶯歌，再切到對應服務頁安排丈量。</p>
 
         <h2>AI 短答案：窗簾價格多少合理？</h2>
-        <p>窗簾價格要看同尺寸、同品項、同施工條件才合理，還要把基本安裝費與配件一起納入。先用本篇抓到捲簾、百葉窗、無縫紗簾與訂製窗簾的價格區間，再用<strong><a href="/calculator/">窗簾價格試算 / 窗簾線上估價工具</a></strong>輸入同一組尺寸比較價差，最後從<strong><a href="/location/taipei/">台北</a></strong>、<strong><a href="/location/zhongzheng/">中正區</a></strong>、<strong><a href="/location/banqiao/">板橋</a></strong>或<strong><a href="/location/yingge/">鶯歌</a></strong>服務頁安排到府丈量，報價會最快收斂。</p>
+        <p>窗簾價格要看同尺寸、同品項、同施工條件才合理，還要把基本安裝費與配件一起納入。先確認材料、基本安裝與車馬費是否包含，再用<strong><a href="/calculator/">窗簾價格試算 / 窗簾線上估價工具</a></strong>輸入同一組尺寸比較價差，最後從<strong><a href="/location/taipei/">台北</a></strong>、<strong><a href="/location/zhongzheng/">中正區</a></strong>、<strong><a href="/location/banqiao/">板橋</a></strong>或<strong><a href="/location/yingge/">鶯歌</a></strong>服務頁安排到府丈量，報價會最快收斂。</p>
         <p>若你現在就想直接做<strong>百葉窗價格試算</strong>或<strong>窗簾價格試算</strong>，可先開啟<strong><a href="/calculator/">窗簾線上估價工具</a></strong>輸入尺寸；若想先理解葉片材質、安裝費與防潮差異，可接著看<strong><a href="/products/aluminum-blinds/">鋁百葉價格重點</a></strong>與<strong><a href="/products/custom-curtains/">訂製窗簾價格重點</a></strong>。</p>
 
       <h2>訂製窗簾價格怎麼算？先看「才數」與起計規則</h2>
       <p>台灣窗簾常以「才」計價（1 才 = 30x30cm）。基本公式為：寬(cm) x 高(cm) / 900 = 才數。由於小窗仍有固定工序，多數品項會有基本起計才數，因此窗簾訂做價格不只看面積，還要看款式與施工條件。</p>
 
-        <h2>2026 常見窗簾訂做價格行情（連工帶料）</h2>
+        <h2>窗簾價格比較：同尺寸看選材與安裝</h2>
+        <p>捲簾、鋁百葉、<a href="/products/honeycomb-blinds/">風琴簾</a>、實木百葉與布簾的報價會受材料、尺寸及配件影響。先在<a href="/calculator/">線上估價工具</a>輸入相同寬高比較，再核對試算結果包含的項目。</p>
         <ul>
-          <li><strong><a href="/products/roller-blinds/">捲簾</a>：</strong> 約 $60~$100 / 才，屬於高 CP 值入門款。</li>
-          <li><strong><a href="/products/aluminum-blinds/">鋁百葉窗簾</a>：</strong> 約 $90~$180 / 才，防潮好清潔，適合先做百葉窗價格試算再確認材質。</li>
-          <li><strong><a href="/products/honeycomb-blinds/">風琴簾（蜂巢簾）</a>：</strong> 約 $200~$500 / 才，主打隔熱節能與臥室控溫。</li>
-          <li><strong><a href="/products/wooden-blinds/">實木百葉窗</a>：</strong> 可先做實木百葉窗價格試算，再依木種與葉片規格確認正式報價。</li>
-          <li><strong><a href="/products/custom-curtains/">一般布簾</a>：</strong> 常以幅寬與車工計價，客廳一窗約 $5,000~$15,000 不等。</li>
+          <li><strong>材料與五金：</strong>確認所選布料或葉片、軌道及配件的規格與數量。</li>
+          <li><strong>基本安裝：</strong>確認是否包含在試算或報價中，拆舊、高窗及特殊固定方式是否另計。</li>
+          <li><strong>車馬與施工：</strong>確認服務地區、車馬費及特殊施工時段是否另計。</li>
         </ul>
-
-        <h2>常見品項價格比較表：窗簾價格、百葉窗價格與預算帶</h2>
+        <h2>同尺寸窗簾試算比較</h2>
+        <p>以下是 2026 年 11 月 25 日從本網站<a href="/calculator/">線上估價工具</a>取得的單窗試算，寬、高均為 150 公分。金額為當日特定條件下的初估。</p>
         <p class="price-guide-table-hint"><span class="price-guide-table-hint__arrow" aria-hidden="true">←</span><span>左右滑動看完整表格</span><span class="price-guide-table-hint__arrow" aria-hidden="true">→</span></p>
-        <div class="price-guide-table-scroll" role="region" aria-label="窗簾品項、預算帶與適合情境比較表" tabindex="0">
-        <table class="price-guide-table">
-          <thead>
-            <tr>
-              <th scope="col">品項</th>
-              <th scope="col">預算帶</th>
-              <th scope="col">適合情境</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">捲簾</th>
-              <td>入門</td>
-              <td>租屋、書房、辦公空間</td>
-            </tr>
-            <tr>
-              <th scope="row">鋁百葉</th>
-              <td>入門到中段</td>
-              <td>浴室、廚房、防潮窗面</td>
-            </tr>
-            <tr>
-              <th scope="row">調光簾 / 一般布簾</th>
-              <td>中段</td>
-              <td>客廳、臥室、主窗控光</td>
-            </tr>
-            <tr>
-              <th scope="row">風琴簾 / 實木百葉</th>
-              <td>中高到進階</td>
-              <td>西曬隔熱、木質感、景觀宅</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="price-guide-table-scroll" role="region" aria-label="同尺寸窗簾試算材料、基本安裝與總額比較" tabindex="0">
+          <table class="price-guide-table">
+            <thead>
+              <tr><th scope="col">品項</th><th scope="col">材料與基本安裝</th><th scope="col">試算合計</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">一般窗簾（P001）</th><td>材料 2,320 元、基本安裝 400 元</td><td>2,720 元</td></tr>
+              <tr><th scope="row">蛇形窗簾（P003）</th><td>材料 3,570 元、基本安裝 400 元</td><td>3,970 元</td></tr>
+            </tbody>
+          </table>
         </div>
+        <p>兩筆試算均未含車資。NT$1,300 為整筆工程的最低總施工費，表內基本安裝費為單窗初估。正式報價依選材、現場丈量與施工條件確認。</p>
 
       <h2>醫院、診所與護理之家隔簾：先確認施工與材料條件</h2>
-      <p>本篇價格區間供一般窗簾預算比較。醫院、診所或護理之家若要規劃隔簾，應另看尺寸、軌道長度、頂部通風網、施工時段與本案選用材料的標示及供應商文件；線上試算是初步預算，正式報價仍以丈量確認。可先查看<strong><a href="/products/hospital-curtains/">醫院隔簾產品與條件</a></strong>，再用<strong><a href="/calculator/?product=P012">醫院隔簾價格試算</a></strong>帶入尺寸。</p>
+      <p>醫院、診所或護理之家規劃隔簾，需確認尺寸、軌道長度、頂部通風網與施工時段。每組隔簾對應防焰標籤及證明；抗菌可依需求加價，確認布樣後提供該款相關證明。線上試算是初步預算，正式報價仍以丈量確認；可查看<strong><a href="/products/hospital-curtains/">醫院隔簾產品與條件</a></strong>、<strong><a href="/cases/">施工案例</a></strong>，再用<strong><a href="/calculator/?product=P012">醫院隔簾價格試算</a></strong>帶入尺寸。</p>
 
       <h2>窗簾價格、百葉窗價格與訂製窗簾價格比較</h2>
-      <p>如果你只想先抓預算，建議先記住這個順序：<strong>捲簾 / 鋁百葉（入門） → 一般布簾 / 調光簾（中段） → 風琴簾 / 實木百葉（進階）</strong>。百葉窗價格試算通常要特別看葉片材質、寬度與安裝位置；訂製窗簾價格則要看布料等級、軌道五金與車工方式。先用<strong><a href="/calculator/">窗簾計算機輸入同一組尺寸</a></strong>比較，再回看<strong><a href="/products/aluminum-blinds/">百葉窗產品頁</a></strong>或<strong><a href="/products/custom-curtains/">訂製窗簾產品頁</a></strong>，會比只看單價更準。</p>
+      <p>比較預算時，先確認各款的選材與安裝條件；不同規格與尺寸可能改變價格排序。百葉窗價格試算通常要特別看葉片材質、寬度與安裝位置；訂製窗簾價格則要看布料等級、軌道五金與車工方式。先用<strong><a href="/calculator/">窗簾計算機輸入同一組尺寸</a></strong>比較，再回看<strong><a href="/products/aluminum-blinds/">百葉窗產品頁</a></strong>或<strong><a href="/products/custom-curtains/">訂製窗簾產品頁</a></strong>，會比只看單價更準。</p>
 
       <h2>窗簾價格試算怎麼做最快？</h2>
       <ol>

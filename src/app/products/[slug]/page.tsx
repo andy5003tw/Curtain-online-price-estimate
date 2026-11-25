@@ -151,9 +151,9 @@ const productDetails: Record<string, { features: string[]; useCases: string[]; f
     fullDesc: '柔紗簾價格試算建議先固定同一尺寸，再比較葉片角度、透光柔化、夜間隱私與安裝費。它的葉片懸浮於兩層輕薄紗布之間，光線穿透後比調光簾更柔和，適合主臥、客廳與精品住宅想保留自然採光，又希望視覺更精緻的空間。',
   },
   P012: {
-    features: ['防焰規格可依材料文件確認', '抗菌規格需依選用布料確認', '頂部通風網可依場域需求配置', '洗滌方式依材料標示確認'],
+    features: ['每組隔簾有對應的防焰標籤及證明', '抗菌功能可依需求加價選配', '頂部通風網可依場域需求配置', '確認布樣後提供該款相關證明'],
     useCases: ['醫院', '診所', '護理之家', '公家機關'],
-    fullDesc: '醫院隔簾價格通常先看隔簾尺寸、軌道長度、頂部通風網、施工時段與實際材料規格。醫療院所若要求防焰、抗菌或耐洗條件，必須針對選用布料核對標示與供應商文件。建議先用同尺寸抓價格區間，再安排現場丈量確認軌道、吊掛高度與正式報價。',
+    fullDesc: '醫院隔簾價格依尺寸、軌道長度、頂部通風網、施工時段與所選布樣估算。每組隔簾有自己對應的防焰標籤及防焰證明，確認布樣後會提供該款相關證明。需要抗菌功能時須加價，費用隨所選布樣及正式報價確認。可先估算預算，再由到府丈量確認吊掛高度、軌道與施工條件。',
   },
   P013: {
     features: ['垂直葉片左右收合', '180 度葉片轉向調光', '適合大型落地窗', '線條俐落現代感'],
@@ -270,7 +270,7 @@ const productSeoExtras: Record<string, {
       { label: '醫療隔簾價格與軌道 (200×200 cm)', range: '約 NT$ 3,500 – 6,000 起' },
       { label: '診所隔簾、特殊材料規格與現場安裝', range: '依材料文件、軌道長度、施工時段與場域條件確認' },
     ],
-    lsiParagraph: '醫院隔簾價格若要抓得準，通常要先確認隔簾寬高、軌道長度、頂部通風網、吊掛高度、施工時段與材料文件。醫療隔簾、診所隔簾與護理之家隔簾需要兼顧分區隱私、清潔、維護及院所採購條件；防焰、抗菌或耐洗規格都應以實際選用材料的文件為準。',
+    lsiParagraph: '比較醫院隔簾預算時，可先確認寬高、軌道長度、頂部通風網、吊掛高度和施工時段。醫院、診所及護理之家若有防焰、抗菌或耐洗要求，可在選布樣前先提出；抗菌功能須加價，相關證明與保養條件依最後選定的布樣確認。',
     relatedBlogIds: ['blog-001'],
   },
   P013: {
@@ -528,20 +528,20 @@ const productV3Data: Record<string, {
   },
   P012: {
     faqs: [
-      { q: '醫院隔簾價格要先看哪三件事？', a: '建議先看隔簾尺寸、軌道長度與防焰抗菌布料規格。若還有夜間施工、分區施工或拆舊需求，正式報價會再依現場條件調整。' },
-      { q: '醫療隔簾的防焰或抗菌規格怎麼確認？', a: '應依院所採購條件與現場需求，逐項核對實際選用布料的標示、適用標準、測試或供應商文件；網站上的產品分類不能替代該批材料證明。' },
+      { q: '醫院隔簾價格要先看哪三件事？', a: '先確認隔簾尺寸、軌道長度與所選布樣。需要抗菌功能時須加價，夜間施工、分區施工或拆舊也會依現場條件調整正式報價。' },
+      { q: '醫療隔簾何時可取得防焰標籤及證明？', a: '每組隔簾都有各自對應的防焰標籤及防焰證明。各款布樣規格可能不同，確認選用的布樣後，我們會提供該款的相關證明供院所核對。' },
       { q: '醫院隔簾多久需要更換？', a: '沒有適用所有場域的固定年限。應依材料說明、洗滌紀錄、破損、污染與院所維護規範評估，並由管理單位確認更換時點。' },
-      { q: '抗菌或耐洗效果可以直接從網站判定嗎？', a: '不可以。抗菌、耐洗與洗滌次數會因實際布料與處理方式不同，報價與採購時應要求對應材料文件及保養說明。' },
+      { q: '醫療隔簾的抗菌功能需要另外付費嗎？', a: '需要抗菌功能時須加價，請在選布樣前告知。費用、抗菌規格及耐洗條件依所選布樣、相關文件與正式報價確認。' },
     ],
-    material: '聚酯纖維隔簾；防焰、抗菌、耐洗與頂部通風網規格依實際選用材料及文件確認',
-    colorOptions: '醫院藍、醫療綠、白色、米白等8種標準醫療色系',
+    material: '纖維成分、耐洗條件與通風網依所選布樣確認；抗菌功能加價選配',
+    colorOptions: '依現行色卡及所選布樣確認',
     comparisons: [
-      { feature: '防焰規格', thisProduct: '依選用材料文件核對', vs1: '需另行核對', vs1Name: '一般布簾' },
-      { feature: '抗菌／耐洗規格', thisProduct: '依選用材料文件核對', vs1: '需另行核對', vs1Name: '一般窗簾' },
+      { feature: '防焰規格', thisProduct: '每組有對應標籤及證明', vs1: '需另行核對', vs1Name: '一般布簾' },
+      { feature: '抗菌功能', thisProduct: '依需求加價選配', vs1: '需另行核對', vs1Name: '一般窗簾' },
       { feature: '耐洗／洗滌條件', thisProduct: '依選用材料文件核對', vs1: '依選用材料文件核對', vs1Name: '一般布簾' },
       { feature: '居家美觀度', thisProduct: '★★★', vs1: '★★★★★', vs1Name: '柔紗簾' },
     ],
-    galleryDesc: '醫院病房、診所隔簾專業施工案例',
+    galleryDesc: '床邊隔簾的布面與上方網布配置示意',
   },
   P013: {
     faqs: [
@@ -630,10 +630,10 @@ const productGallery: Record<string, { src: string; alt: string }[]> = {
     { src: '/images/P011_Soft gauze curtains04.webp', alt: '柔紗簾高端住宅精品安裝案例' },
   ],
   P012: [
-    { src: '/images/P012_hospital curtains.webp',   alt: '醫院隔簾病房分隔施工實景' },
-    { src: '/images/P012_hospital curtains02.webp', alt: '醫院窗簾診所空間專業安裝案例' },
-    { src: '/images/P012_hospital curtains03.webp', alt: '醫院隔簾布料與通風網細節展示' },
-    { src: '/images/P012_hospital curtains04.webp', alt: '醫院隔簾頂部通風軌道設計展示' },
+    { src: '/images/P012_hospital curtains.webp',   alt: '床邊淺綠隔簾與頂部網布' },
+    { src: '/images/P012_hospital curtains02.webp', alt: '床邊粉色隔簾與頂部網布' },
+    { src: '/images/P012_hospital curtains03.webp', alt: '床邊花紋隔簾與頂部網布' },
+    { src: '/images/P012_hospital curtains04.webp', alt: '床邊條紋隔簾與上方透孔布' },
   ],
   P013: [
     { src: '/images/P013_straight blinds.webp',   alt: '直立簾辦公室大型落地窗展示' },
@@ -661,6 +661,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const product = findProductBySlugOrId(slug);
   if (!product) notFound();
 
+  const isHospitalCurtain = product.id === 'P012';
   const canonicalProductUrl = absoluteUrl(productPath(product));
   const details = productDetails[product.id] || {
     features: ['高品質材料', '專業施工', '多種顏色選擇'],
@@ -834,19 +835,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     '@type': 'ImageObject',
     contentUrl: absoluteUrl(img.src),
     name: img.alt,
-    description: `${product.name}施工案例圖片 ${i + 1}`,
-    author: { '@type': 'Organization', name: COMPANY_NAME },
+    description: isHospitalCurtain ? img.alt : `${product.name}施工案例圖片 ${i + 1}`,
+    author: isHospitalCurtain ? undefined : { '@type': 'Organization', name: COMPANY_NAME },
   }));
 
   // Legacy testimonials in productSeoExtras have no bound receipt or source URL.
   // Keep them out of rendered HTML and structured data until verifiable evidence exists.
   const productSchemaWithEvidence = {
     ...productSchema,
-    material: v3.material,
-    color: v3.colorOptions,
-    // These aggregate offers are derived from the visible reference-price table.
-    // They describe configurable made-to-measure products, not a fabricated fixed price.
-    offers: buildReferencePriceOffer(extras.priceTable, canonicalProductUrl),
+    material: isHospitalCurtain ? undefined : v3.material,
+    color: isHospitalCurtain ? undefined : v3.colorOptions,
+    // P012's size-dependent budget examples are not offers.
+    offers: isHospitalCurtain ? undefined : buildReferencePriceOffer(extras.priceTable, canonicalProductUrl),
   };
 
   const faqSchema = pageFaqs.length > 0 ? {
@@ -895,8 +895,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p style={{ fontSize: '0.9rem', color: 'var(--stone-500)' }}>
             {product.id === 'P006'
               ? '以下為鋁百葉市場行情參考區間，實際依鋁合金葉片規格、窗型與施工條件報價；請用同一組尺寸試算，再由丈量確認正式報價。'
-              : product.id === 'P012'
-                ? '以下為醫院隔簾初步預算區間。防焰、抗菌、耐洗與洗滌條件須依本案實際選用布料的標示及供應商文件核對；網站分類、圖片與一般比較不能替代材料證明。'
+              : isHospitalCurtain
+                ? '以下為不同尺寸的初步預算示例。抗菌功能須加價，依所選布樣及正式報價確認。每組隔簾有對應的防焰標籤及證明，確認布樣後會提供該款相關證明。'
                 : '以下為市場行情參考區間，實際依布料材質、窗幅等因素報價，詳情請使用線上估價或致電洽詢。'}
           </p>
         </div>
@@ -1011,8 +1011,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div style={{ borderRadius: '1.25rem', overflow: 'hidden', background: 'var(--stone-100)', aspectRatio: '4/3' }}>
               <img
                 src={withBasePath(product.image)}
-                alt={product.image_alt || product.name}
-                title={product.image_title || product.name}
+                alt={(isHospitalCurtain ? gallery[0]?.alt : product.image_alt) || product.name}
+                title={isHospitalCurtain ? '醫院隔簾與頂部網布展示' : product.image_title || product.name}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>
@@ -1063,8 +1063,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <section className="py-section bg-stone-50">
           <div className="section-container">
             <div className="section-heading">
-              <h2>{product.name}施工實景圖集</h2>
+              <h2>{isHospitalCurtain ? '醫院隔簾配置示意' : <>{product.name}施工實景圖集</>}</h2>
               <p style={{ fontSize: '0.9rem' }}>{v3.galleryDesc}</p>
+              {isHospitalCurtain && <p><Link href="/cases/">查看宏森窗簾施工案例</Link></p>}
             </div>
             <ProductImageGallery gallery={gallery} />
           </div>

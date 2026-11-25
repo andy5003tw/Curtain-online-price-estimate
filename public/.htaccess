@@ -1,7 +1,22 @@
+ErrorDocument 404 /404.html
+
+# Next.js exports the site icon as an extensionless PNG.
+<Files "icon">
+  ForceType image/png
+</Files>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
+
+  # Canonicalize production GET and HEAD requests without changing PHP submissions.
+  RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?online\.hong-sen\.com(?::[0-9]+)?$ [NC]
+  RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
+  RewriteCond %{HTTPS} !=on
+  # Use the original encoded path. Apache carries over the query string.
+  RewriteCond %{THE_REQUEST} "\s(/[^?\s#]*)[?\s]"
+  RewriteRule ^ https://online.hong-sen.com%1 [R=301,L,NE]
+
   RewriteRule ^products/P001/?$ /products/custom-curtains/ [R=301,L]
   RewriteRule ^products/P002/?$ /products/seamless-sheer-curtains/ [R=301,L]
   RewriteRule ^products/P003/?$ /products/s-fold-curtains/ [R=301,L]
@@ -15,7 +30,4 @@
   RewriteRule ^products/P011/?$ /products/soft-sheer-blinds/ [R=301,L]
   RewriteRule ^products/P012/?$ /products/hospital-curtains/ [R=301,L]
   RewriteRule ^products/P013/?$ /products/vertical-blinds/ [R=301,L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
 </IfModule>

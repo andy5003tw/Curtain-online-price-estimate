@@ -219,7 +219,9 @@ function checkSchemaContracts() {
       if (!page.html.includes('data-ai-answer="true"')) fail(`Product AI answer missing on ${page.route}`);
       const product = page.schemaNodes.find(node => node['@type'] === 'Product');
       const offer = product?.offers;
-      if (!offer || offer['@type'] !== 'AggregateOffer') {
+      if (page.route === legacyMap.P012) {
+        if (product && Object.hasOwn(product, 'offers')) fail(`Product schema must omit offers for reference pricing on ${page.route}`);
+      } else if (!offer || offer['@type'] !== 'AggregateOffer') {
         fail(`Product AggregateOffer missing on ${page.route}`);
       } else {
         const lowPrice = Number(offer.lowPrice);
@@ -396,10 +398,14 @@ function checkNotFoundMetadata() {
   if (/<link[^>]+rel="canonical"/i.test(html)) fail('404 page must not emit a canonical to an indexable route');
 }
 
-function checkLegacyBehavior() {
+function checkApacheRouting() {
   const htaccessPath = path.join(outDir, '.htaccess');
   const htaccess = readFileSafe(htaccessPath);
   if (!htaccess) return;
+  assertMatch(htaccess, /^[ \t]*ErrorDocument[ \t]+404[ \t]+\/404\.html[ \t]*$/im, 'Apache custom 404 document', htaccessPath);
+  if (/^[ \t]*RewriteRule[ \t]+\S+[ \t]+\/index\.html(?:[ \t]|$)/im.test(htaccess)) {
+    fail('Apache rules must not rewrite missing URLs to the homepage');
+  }
 
   for (const [legacyId, slugPath] of Object.entries(legacyMap)) {
     const legacyHtmlPath = path.join(outDir, 'products', legacyId, 'index.html');
@@ -475,7 +481,7 @@ if (!fs.existsSync(outDir)) {
   }
   checkRobots();
   checkNotFoundMetadata();
-  checkLegacyBehavior();
+  checkApacheRouting();
 
   const requiredRoutes = [
     '/',

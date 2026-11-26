@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getLocationPageById, isCityOverviewLocationPage, locationPages } from '@/data/locationPages';
 import { products } from '@/data/products';
-import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, COMPANY_NAME, productPath } from '@/lib/seo';
+import { businessEvidence } from '@/data/businessEvidence';
+import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, productPath } from '@/lib/seo';
 import { withBasePath } from '@/lib/base-path';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
 import { ChevronRight, MapPin, CheckCircle2, Calculator, BookOpen, Sparkles, ShieldCheck, ArrowUpRight, ReceiptText, Store, SwatchBook, Sofa, TreePine, Moon, Ruler } from 'lucide-react';
@@ -27,10 +28,33 @@ const cityHeroVisuals = {
   },
 } as const;
 
-function buildLocationCopy(areaName: string) {
+const localCaseShowcases: Record<string, { image: string; tag: string; title: string; desc: string }> = {
+  banqiao: {
+    image: '/Construction Cases_img/LINE_ALBUM_20240429板橋中正路379巷-捲簾_260414_1.webp',
+    tag: '板橋案場實拍',
+    title: '板橋中正路捲簾工程',
+    desc: '完工紀錄 2024 年 4 月。可先依窗戶尺寸比較捲簾選項，再確認安裝位置。',
+  },
+  yonghe: {
+    image: '/Construction Cases_img/LINE_ALBUM_永福街-調光簾、捲簾、浴百葉_260414_1.webp',
+    tag: '永和案場實拍',
+    title: '永福街窗飾工程',
+    desc: '案場相簿收錄調光簾、捲簾與浴室百葉，可依各房間所需的採光和隱私選款。',
+  },
+  shulin: {
+    image: '/Construction Cases_img/LINE_ALBUM_20240802樹林佳園路三段-拉門_260414_1.webp',
+    tag: '樹林案場實拍',
+    title: '樹林佳園路三段拉門工程',
+    desc: '完工紀錄 2024 年 8 月。照片呈現拉門分隔空間的做法，可依開口尺寸向我們詢問。',
+  },
+};
+
+function buildLocationCopy({ id, areaName, shortDescription }: { id: string; areaName: string; shortDescription: string }) {
   return {
     title: `${areaName}窗簾價格試算｜丈量、估價與安裝條件`,
-    description: `宏森開發有限公司的${areaName}窗簾服務資訊入口。可先用同一尺寸比較產品預算，再由丈量確認窗型、材料、配件、施工條件與正式報價；本頁不代表當地另設分店。`,
+    description: localCaseShowcases[id]
+      ? shortDescription
+      : `宏森開發有限公司的${areaName}窗簾服務資訊入口。可先用同一尺寸比較產品預算，再由丈量確認窗型、材料、配件、施工條件與正式報價；本頁不代表當地另設分店。`,
   };
 }
 
@@ -43,7 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const pageData = getLocationPageById(area);
   if (!pageData) return { title: '找不到頁面' };
 
-  const locationCopy = buildLocationCopy(pageData.areaName);
+  const locationCopy = buildLocationCopy(pageData);
   const title = `${locationCopy.title} | 宏森開發窗簾`;
   const description = locationCopy.description;
   const pagePath = `/location/${pageData.id}/`;
@@ -66,7 +90,7 @@ export default async function LocationPage({ params }: { params: Promise<{ area:
   const { area } = await params;
   const pageData = getLocationPageById(area);
   if (!pageData) notFound();
-  const locationCopy = buildLocationCopy(pageData.areaName);
+  const locationCopy = buildLocationCopy(pageData);
   const cityHero = cityHeroVisuals[pageData.id as keyof typeof cityHeroVisuals];
   const relatedAreas = pageData.relatedAreaIds
     .map(areaId => getLocationPageById(areaId))
@@ -227,18 +251,12 @@ export default async function LocationPage({ params }: { params: Promise<{ area:
     name: `${pageData.areaName}窗簾丈量、估價與安裝服務`,
     image: absoluteUrl(pageData.heroImage),
     url: absoluteUrl(`/location/${pageData.id}/`),
-    provider: {
-      '@type': 'LocalBusiness',
-      '@id': `${absoluteUrl('/')}#localBusiness`,
-      name: COMPANY_NAME,
-      url: absoluteUrl('/'),
-    },
+    provider: { '@id': businessEvidence.companyEntity.id },
     areaServed: {
       '@type': isCityOverviewLocationPage(pageData) ? 'City' : 'AdministrativeArea',
       name: pageData.areaName
     },
     description: locationCopy.description,
-    dateModified: pageData.lastModified,
   };
 
   const breadcrumbSchema = {
@@ -305,7 +323,8 @@ export default async function LocationPage({ params }: { params: Promise<{ area:
     },
   };
 
-  const currentShowcase = showcaseImageConfig[pageData.id] ?? {
+  const localCase = localCaseShowcases[pageData.id];
+  const currentShowcase = localCase ?? showcaseImageConfig[pageData.id] ?? {
     image: pageData.heroImage,
     tag: `${pageData.areaName}案場實拍`,
     title: `${pageData.areaName}窗簾客製化丈量與完工實景`,
@@ -402,7 +421,7 @@ export default async function LocationPage({ params }: { params: Promise<{ area:
             <div className="service-feature-image-card">
               <img
                 src={withBasePath(currentShowcase.image)}
-                alt={`${pageData.areaName}窗簾完工案場實拍`}
+                alt={localCase?.title ?? `${pageData.areaName}窗簾完工案場實拍`}
                 loading="eager"
               />
               <div className="service-image-badge-top">

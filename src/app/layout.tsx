@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingLineBtn from '@/components/FloatingLineBtn';
-import { absoluteUrl, CATALOG_URL, COMPANY_NAME, SITE_URL } from '@/lib/seo';
+import { absoluteUrl, COMPANY_NAME, SITE_URL } from '@/lib/seo';
 import { businessEvidence } from '@/data/businessEvidence';
 import { withBasePath } from '@/lib/base-path';
+import { serializeJsonLd } from '@/lib/schema';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,15 +29,13 @@ export const metadata: Metadata = {
 };
 
 const localBusinessSchema = {
-  '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   '@id': businessEvidence.companyEntity.id,
-  name: COMPANY_NAME,
+  name: businessEvidence.companyEntity.legalName,
   alternateName: '宏森窗簾',
   image: absoluteUrl('/banner_img/banner_01.webp'),
-  logo: absoluteUrl('/logo.webp'),
-  description: '提供大台北主要服務區的窗簾訂製、線上估價、丈量與施工服務；材料規格與正式報價依個別案件確認。',
-  url: absoluteUrl('/'),
+  logo: businessEvidence.companyEntity.logo,
+  url: businessEvidence.companyEntity.url,
   telephone: businessEvidence.companyEntity.telephone,
   email: 'andy5003@hong-sen.com',
   address: {
@@ -52,20 +52,8 @@ const localBusinessSchema = {
     longitude: 121.4862,
   },
   openingHoursSpecification: businessEvidence.businessHours.openingHoursSpecification,
-  areaServed: [
-    { '@type': 'City', name: '台北市' },
-    { '@type': 'City', name: '新北市' },
-    { '@type': 'AdministrativeArea', name: '三重區' },
-    { '@type': 'AdministrativeArea', name: '蘆洲區' },
-    { '@type': 'AdministrativeArea', name: '板橋區' },
-    { '@type': 'AdministrativeArea', name: '新莊區' },
-  ],
-  priceRange: 'NT$',
   hasMap: 'https://maps.google.com/?q=宏森開發有限公司+新北市三重區',
-  sameAs: [
-    CATALOG_URL,
-    'https://line.me/ti/p/fDWxUXkiZb',
-  ],
+  sameAs: ['https://line.me/ti/p/fDWxUXkiZb'],
   knowsAbout: [
     '窗簾訂製',
     '到府丈量流程',
@@ -75,15 +63,28 @@ const localBusinessSchema = {
     '防焰窗簾',
     '大台北窗簾施工'
   ],
-  makesOffer: [
-    {
-      '@type': 'Offer',
-      itemOffered: {
-        '@type': 'Service',
-        name: '專業窗簾訂製與施工'
-      }
-    }
-  ]
+};
+
+const curtainServiceSchema = {
+  '@type': 'Service',
+  '@id': `${absoluteUrl('/')}#curtain-service`,
+  name: '窗簾訂製、線上估價、丈量與施工',
+  description: '提供大台北主要服務區的窗簾訂製、線上估價、丈量與施工服務；材料規格與正式報價依個別案件確認。',
+  url: absoluteUrl('/'),
+  provider: { '@id': businessEvidence.companyEntity.id },
+  areaServed: [
+    { '@type': 'City', name: '台北市' },
+    { '@type': 'City', name: '新北市' },
+    { '@type': 'AdministrativeArea', name: '三重區' },
+    { '@type': 'AdministrativeArea', name: '蘆洲區' },
+    { '@type': 'AdministrativeArea', name: '板橋區' },
+    { '@type': 'AdministrativeArea', name: '新莊區' },
+  ],
+};
+
+const businessSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [localBusinessSchema, curtainServiceSchema],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -93,10 +94,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href={withBasePath('/banner_img/banner_01.webp')} as="image" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessSchema) }}
         />
       </head>
       <body>
+        <Script id="hong-sen-analytics" strategy="afterInteractive">{`
+          if (window.location.hostname === 'online.hong-sen.com') {
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', 'G-P5Y4Z28FEE', {cookie_domain: 'hong-sen.com'});
+
+            const analytics = document.createElement('script');
+            analytics.async = true;
+            analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-P5Y4Z28FEE';
+            document.head.appendChild(analytics);
+          }
+        `}</Script>
         <Header />
         <main>{children}</main>
         <Footer />

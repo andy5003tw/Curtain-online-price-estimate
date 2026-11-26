@@ -1,11 +1,15 @@
-import { absoluteUrl } from '@/lib/seo';
+import { CATALOG_URL, COMPANY_NAME } from '@/lib/seo';
+
+const companyUrl = `${CATALOG_URL}/`;
 
 export const businessEvidence = {
   schemaVersion: 1,
   reviewedAt: '2026-08-12',
   companyEntity: {
-    id: `${absoluteUrl('/')}#localBusiness`,
-    legalName: '宏森開發有限公司',
+    id: `${companyUrl}#business`,
+    url: companyUrl,
+    logo: `${companyUrl}images/brand.png`,
+    legalName: COMPANY_NAME,
     telephone: '+886-2-8972-7322',
     address: '新北市三重區仁愛街125巷89號1樓',
     source: 'site-wide contact record',

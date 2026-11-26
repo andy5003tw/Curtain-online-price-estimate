@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { findProductBySlugOrId, products } from '@/data/products';
+import { customCurtainRelatedPriceDescription, findProductBySlugOrId, products } from '@/data/products';
 import { getServiceAreasForProduct } from '@/data/locationPages';
+import { businessEvidence } from '@/data/businessEvidence';
 import { absoluteUrl, buildCalculatorUrl, COMPANY_NAME, productPath } from '@/lib/seo';
 import { withBasePath } from '@/lib/base-path';
+import { serializeJsonLd, WEBSITE_ID } from '@/lib/schema';
 import { Blinds, BookOpen, Brush, Calculator, CalendarClock, CheckCircle2, ChevronRight, CircleQuestionMark, ClipboardCheck, Clock3, Columns3, Droplets, Factory, FileCheck2, FileSearch, GitCompareArrows, House, Layers, LayoutGrid, Leaf, Lightbulb, Link2, MapPin, Moon, Palette, PanelTop, PanelsTopLeft, Ruler, SlidersHorizontal, Sofa, SunMoon, ThermometerSun, TreePine, Waves, Wrench } from 'lucide-react';
 import ProductScrollMenu from '@/components/ProductScrollMenu';
 import ProductImageGallery from '@/components/ProductImageGallery';
@@ -92,6 +94,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
   };
 }
+
+const mainSiteCatalogs: Record<string, { id: number; name: string }> = {
+  P005: { id: 20, name: '捲簾' },
+  P006: { id: 24, name: '鋁百葉' },
+  P007: { id: 25, name: '實木百葉' },
+  P009: { id: 27, name: '風琴簾' },
+  P010: { id: 41, name: '調光簾' },
+  P012: { id: 28, name: '醫院隔簾' },
+  P013: { id: 22, name: '直立簾' },
+};
+
+const customCurtainPriceComparisonPages = new Set([
+  'aluminum-blinds', 'bamboo-blinds', 'honeycomb-blinds', 'roller-blinds', 'roman-shades',
+  'seamless-sheer-curtains', 'soft-sheer-blinds', 'vertical-blinds', 'wooden-blinds', 'zebra-blinds',
+]);
 
 // Product-specific rich content
 const productDetails: Record<string, { features: string[]; useCases: string[]; fullDesc: string }> = {
@@ -291,28 +308,6 @@ const defaultSeoExtras = {
   lsiParagraph: '宏森開發有限公司提供台北市與新北市主要服務區的窗簾估價、丈量與施工諮詢。建議先用線上工具比較預算，再依實際窗型、材料、配件與施工條件確認正式報價。',
   relatedBlogIds: ['blog-001'],
 };
-
-type PriceTableRow = { label: string; range: string };
-
-function buildReferencePriceOffer(priceTable: PriceTableRow[], url: string) {
-  const ranges = priceTable.flatMap(({ range }) =>
-    [...range.matchAll(/NT\$\s*([\d,]+)\s*[–-]\s*([\d,]+)/g)].map(([, low, high]) => ({
-      low: Number(low.replaceAll(',', '')),
-      high: Number(high.replaceAll(',', '')),
-    }))
-  );
-
-  if (!ranges.length) return undefined;
-
-  return {
-    '@type': 'AggregateOffer',
-    url,
-    priceCurrency: 'TWD',
-    lowPrice: Math.min(...ranges.map(({ low }) => low)),
-    highPrice: Math.max(...ranges.map(({ high }) => high)),
-    offerCount: ranges.length,
-  };
-}
 
 // Per-product FAQ + extended schema data
 const productV3Data: Record<string, {
@@ -661,23 +656,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const product = findProductBySlugOrId(slug);
   if (!product) notFound();
 
+  const mainSiteCatalog = mainSiteCatalogs[product.id];
   const isHospitalCurtain = product.id === 'P012';
   const canonicalProductUrl = absoluteUrl(productPath(product));
   const details = productDetails[product.id] || {
     features: ['高品質材料', '專業施工', '多種顏色選擇'],
     useCases: ['住家', '辦公室', '商業空間'],
     fullDesc: product.description,
-  };
-
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${canonicalProductUrl}#product`,
-    name: product.name,
-    image: absoluteUrl(product.image),
-    description: details.fullDesc,
-    sku: product.id,
-    brand: { '@type': 'Brand', name: COMPANY_NAME },
   };
 
   const extras = productSeoExtras[product.id] || defaultSeoExtras;
@@ -839,14 +824,29 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     author: isHospitalCurtain ? undefined : { '@type': 'Organization', name: COMPANY_NAME },
   }));
 
-  // Legacy testimonials in productSeoExtras have no bound receipt or source URL.
-  // Keep them out of rendered HTML and structured data until verifiable evidence exists.
-  const productSchemaWithEvidence = {
-    ...productSchema,
-    material: isHospitalCurtain ? undefined : v3.material,
-    color: isHospitalCurtain ? undefined : v3.colorOptions,
-    // P012's size-dependent budget examples are not offers.
-    offers: isHospitalCurtain ? undefined : buildReferencePriceOffer(extras.priceTable, canonicalProductUrl),
+  const webPageId = `${canonicalProductUrl}#webpage`;
+  const entityId = `${canonicalProductUrl}${isHospitalCurtain ? '#service' : '#product'}`;
+  const primaryEntity = {
+    '@id': entityId,
+    url: canonicalProductUrl,
+    image: absoluteUrl(product.image),
+    description: details.fullDesc,
+    mainEntityOfPage: { '@id': webPageId },
+  };
+  // Price tables show reference budgets. Confirmed amounts depend on materials and measurement.
+  const productOrServiceSchema = isHospitalCurtain ? {
+    ...primaryEntity,
+    '@type': 'Service',
+    name: '醫療隔簾訂製與施工',
+    provider: { '@id': businessEvidence.companyEntity.id },
+  } : {
+    ...primaryEntity,
+    '@type': 'Product',
+    name: product.name,
+    sku: product.id,
+    brand: { '@type': 'Brand', name: COMPANY_NAME },
+    material: v3.material,
+    color: v3.colorOptions,
   };
 
   const faqSchema = pageFaqs.length > 0 ? {
@@ -860,8 +860,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   } : null;
 
   const howToData = howToSchema(product.name);
+  const breadcrumbId = `${canonicalProductUrl}#breadcrumb`;
   const breadcrumbSchema = {
     '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '首頁', item: absoluteUrl('/') },
       { '@type': 'ListItem', position: 2, name: '產品系列', item: absoluteUrl('/products/') },
@@ -872,7 +874,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const unifiedSchema = {
     '@context': 'https://schema.org',
     '@graph': [
-      productSchemaWithEvidence,
+      {
+        '@type': 'WebPage',
+        '@id': webPageId,
+        url: canonicalProductUrl,
+        name: productHeroTitle,
+        isPartOf: { '@id': WEBSITE_ID },
+        breadcrumb: { '@id': breadcrumbId },
+        mainEntity: { '@id': entityId },
+      },
+      productOrServiceSchema,
       howToData,
       breadcrumbSchema,
       ...(faqSchema ? [faqSchema] : []),
@@ -881,7 +892,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   };
 
   // Reuse one price table for both positions in the page.
-  const showPriceBeforeGallery = product.id === 'P001' || product.id === 'P002' || product.id === 'P003';
+  const showPriceBeforeGallery = ['P001', 'P002', 'P003', 'P007', 'P011'].includes(product.id);
+  const priceIntroduction: Record<string, string> = {
+    P001: '可先用實際窗寬、窗高試算布料、遮光與基本安裝費。軌道、配件和現場施工條件會影響正式報價。',
+    P007: '以相同尺寸比較實木百葉與其他簾款，葉片規格、窗型和安裝位置會影響正式報價。',
+    P011: '先以尺寸試算柔紗簾用料與安裝預算，再確認布料、配件和現場施工條件。',
+  };
   const priceHeading = product.id === 'P001'
     ? '窗簾訂製價格：參考區間與估價條件'
     : product.id === 'P002'
@@ -897,7 +913,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? '以下為鋁百葉市場行情參考區間，實際依鋁合金葉片規格、窗型與施工條件報價；請用同一組尺寸試算，再由丈量確認正式報價。'
               : isHospitalCurtain
                 ? '以下為不同尺寸的初步預算示例。抗菌功能須加價，依所選布樣及正式報價確認。每組隔簾有對應的防焰標籤及證明，確認布樣後會提供該款相關證明。'
-                : '以下為市場行情參考區間，實際依布料材質、窗幅等因素報價，詳情請使用線上估價或致電洽詢。'}
+                : priceIntroduction[product.id] ?? '以下為市場行情參考區間，實際依布料材質、窗幅等因素報價，詳情請使用線上估價或致電洽詢。'}
           </p>
         </div>
         <div style={{ borderRadius: '1rem', overflow: 'hidden', border: '1px solid var(--stone-100)' }}>
@@ -976,7 +992,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(unifiedSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(unifiedSchema) }} />
 
       <nav className="breadcrumb" aria-label="breadcrumb">
         <div className="breadcrumb-inner">
@@ -1025,6 +1041,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 {details.fullDesc}
               </p>
 
+              {mainSiteCatalog && (
+                <p style={{ marginBottom: '1.5rem' }}>
+                  比較布樣、材質與款式時，可到宏森主站查看
+                  <a href={`https://www.hong-sen.com/prod/${mainSiteCatalog.id}`}>{mainSiteCatalog.name}選材介紹與型錄</a>。
+                </p>
+              )}
               <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.75rem' }}>產品特色</h2>
               <ul style={{ listStyle: 'none', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {details.features.map((f, i) => (
@@ -1298,7 +1320,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </div>
                 <div className="product-card-body">
                   <h3>{p.name}</h3>
-                  <p>{p.description}</p>
+                  <p>{p.id === 'P001' && customCurtainPriceComparisonPages.has(slug) ? customCurtainRelatedPriceDescription : p.description}</p>
                   <Link href={productPath(p)} className="btn-outline">
                     了解更多 <ChevronRight size={14} />
                   </Link>

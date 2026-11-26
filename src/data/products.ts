@@ -263,7 +263,7 @@
     "requires_track": false,
     "pricing": { "unit_price": 164, "min_per_tai": 15, "base_installation_per_tai": 20, "labor_per_tai": 13 },
     "description": "柔紗簾價格試算適合先比較透光柔化、葉片角度、隱私與高端住宅搭配，常用於主臥、客廳與精品飯店風空間。",
-    "seo": { "meta_title": "柔紗簾價格試算｜柔紗簾訂製、透光窗簾與精品住宅搭配", "meta_description": "想看柔紗簾價格或柔紗簾訂製？先比較透光柔化、葉片角度、隱私需求與安裝費，再用線上估價安排到府丈量。", "keywords": ["柔紗簾", "柔紗簾價格", "柔紗簾價格試算", "柔紗簾訂製", "透光窗簾", "精品窗簾", "高級窗簾"] }
+    "seo": { "meta_title": "柔紗簾價格試算｜柔紗簾訂製、透光窗簾與精品住宅搭配", "meta_description": "比較柔紗簾的採光、隱私與安裝條件，輸入窗戶尺寸初估材料及基本安裝費；正式規格與報價依所選款式及現場丈量確認。", "keywords": ["柔紗簾", "柔紗簾價格", "柔紗簾價格試算", "柔紗簾訂製", "透光窗簾", "精品窗簾", "高級窗簾"] }
   },
   {
     "id": "P013",
@@ -292,6 +292,8 @@
     }
   }
 ];
+
+export const customCurtainRelatedPriceDescription = '窗簾訂製價格依尺寸、布料、遮光等級與安裝條件估算；先輸入尺寸比較做窗簾價格、訂製窗簾價格、遮光窗簾與布簾訂製，再安排丈量確認客廳布簾等訂製需求的正式報價。';
 
 export function findProductBySlugOrId(value: string) {
   return products.find(product => product.slug === value || product.id === value);

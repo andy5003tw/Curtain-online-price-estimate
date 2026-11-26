@@ -4,7 +4,9 @@ import { Calculator, ChevronRight, CheckCircle2, ChevronDown, CircleHelp, Messag
 import FloatingCta from '@/components/FloatingCta';
 import { products } from '@/data/products';
 import { getLocationCoverageSummary, locationPages } from '@/data/locationPages';
-import { buildCalculatorUrl, buildOgTwitterMeta, productPath } from '@/lib/seo';
+import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, productPath } from '@/lib/seo';
+import { businessEvidence } from '@/data/businessEvidence';
+import { serializeJsonLd, WEBSITE_ID } from '@/lib/schema';
 import { withBasePath } from '@/lib/base-path';
 import { serviceFeePolicy } from '@/data/serviceFees';
 
@@ -194,8 +196,10 @@ export default function HomePage() {
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': WEBSITE_ID,
     name: '宏森窗簾',
-    url: 'https://online.hong-sen.com/',
+    url: absoluteUrl('/'),
+    publisher: { '@id': businessEvidence.companyEntity.id },
   };
 
   const faqSchema = {
@@ -210,7 +214,7 @@ export default function HomePage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
       <FloatingCta />
@@ -340,7 +344,7 @@ export default function HomePage() {
                     窗簾價格試算
                   </Link>
                   <Link href="/blog/curtain-price-guide-2026/" className="seo-hub-chip-link">
-                    窗簾價格指南
+                    窗簾價格與安裝費用指南
                   </Link>
                   <Link href="/about/" className="seo-hub-chip-link">
                     工廠直營窗簾與品牌服務

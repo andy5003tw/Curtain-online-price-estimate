@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE_URL = 'https://online.hong-sen.com';
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const COMPANY_ID = 'https://www.hong-sen.com/#business';
 const projectRoot = process.cwd();
 const outDir = path.join(projectRoot, 'out');
 const errors = [];
@@ -208,30 +210,39 @@ function checkSchemaContracts() {
   for (const page of auditedPages.values()) {
     checkFaqParity(page);
     if (page.route === '/') {
-      if (!schemaHasType(page.schemaNodes, 'WebSite')) fail('Homepage schema missing WebSite');
-      if (!schemaHasType(page.schemaNodes, 'LocalBusiness') && !schemaHasType(page.schemaNodes, 'Organization')) fail('Homepage schema missing Organization/LocalBusiness');
+      const website = page.schemaNodes.find(node => node['@type'] === 'WebSite');
+      if (website?.['@id'] !== WEBSITE_ID || website.publisher?.['@id'] !== COMPANY_ID) {
+        fail('Homepage WebSite must identify the estimate site and reference the shared company');
+      }
+      const business = page.schemaNodes.find(node => node['@type'] === 'LocalBusiness');
+      if (business?.['@id'] !== COMPANY_ID) fail('Homepage schema missing the shared company LocalBusiness');
       if (!page.html.includes('data-ai-answer="true"')) fail('Homepage missing data-ai-answer contract');
     }
     if (ownerRoutes.has(page.route)) {
-      if (!schemaHasType(page.schemaNodes, 'Product')) fail(`Product schema missing on ${page.route}`);
-      if (!schemaHasType(page.schemaNodes, 'BreadcrumbList')) fail(`Product BreadcrumbList missing on ${page.route}`);
+      const canonical = `${SITE_URL}${page.route}`;
+      const isHospitalCurtain = page.route === legacyMap.P012;
+      const entityId = `${canonical}${isHospitalCurtain ? '#service' : '#product'}`;
+      const pageEntity = page.schemaNodes.find(node => node['@id'] === `${canonical}#webpage`);
+      const primaryEntity = page.schemaNodes.find(node => node['@id'] === entityId);
+      const breadcrumb = page.schemaNodes.find(node => node['@id'] === `${canonical}#breadcrumb`);
+      const requiredType = isHospitalCurtain ? 'Service' : 'Product';
+      if (primaryEntity?.['@type'] !== requiredType) fail(`${requiredType} schema missing on ${page.route}`);
+      if (pageEntity?.['@type'] !== 'WebPage' || pageEntity.isPartOf?.['@id'] !== WEBSITE_ID
+        || pageEntity.mainEntity?.['@id'] !== entityId || primaryEntity?.mainEntityOfPage?.['@id'] !== pageEntity['@id']) {
+        fail(`Product WebPage and primary entity references do not match on ${page.route}`);
+      }
+      if (breadcrumb?.['@type'] !== 'BreadcrumbList' || pageEntity?.breadcrumb?.['@id'] !== breadcrumb['@id']
+        || breadcrumb.itemListElement?.at(-1)?.item !== canonical) {
+        fail(`Product BreadcrumbList does not match the page on ${page.route}`);
+      }
       if (!schemaHasType(page.schemaNodes, 'FAQPage')) fail(`Product FAQPage missing on ${page.route}`);
       if (!page.html.includes('data-ai-answer="true"')) fail(`Product AI answer missing on ${page.route}`);
-      const product = page.schemaNodes.find(node => node['@type'] === 'Product');
-      const offer = product?.offers;
-      if (page.route === legacyMap.P012) {
-        if (product && Object.hasOwn(product, 'offers')) fail(`Product schema must omit offers for reference pricing on ${page.route}`);
-      } else if (!offer || offer['@type'] !== 'AggregateOffer') {
-        fail(`Product AggregateOffer missing on ${page.route}`);
-      } else {
-        const lowPrice = Number(offer.lowPrice);
-        const highPrice = Number(offer.highPrice);
-        const offerCount = Number(offer.offerCount);
-        if (offer.priceCurrency !== 'TWD') fail(`Product AggregateOffer currency must be TWD on ${page.route}`);
-        if (!Number.isFinite(lowPrice) || lowPrice < 0) fail(`Product AggregateOffer lowPrice is invalid on ${page.route}`);
-        if (!Number.isFinite(highPrice) || highPrice < lowPrice) fail(`Product AggregateOffer highPrice is invalid on ${page.route}`);
-        if (!Number.isInteger(offerCount) || offerCount < 1) fail(`Product AggregateOffer offerCount is invalid on ${page.route}`);
-        if (offer.url !== `${SITE_URL}${page.route}`) fail(`Product AggregateOffer URL must match canonical on ${page.route}`);
+      if (page.schemaNodes.some(node => Object.hasOwn(node, 'offers'))
+        || schemaHasType(page.schemaNodes, 'Offer') || schemaHasType(page.schemaNodes, 'AggregateOffer')) {
+        fail(`Schema must omit offers for reference budgets on ${page.route}`);
+      }
+      if (isHospitalCurtain && (schemaHasType(page.schemaNodes, 'Product') || primaryEntity?.provider?.['@id'] !== COMPANY_ID)) {
+        fail(`Medical curtain service must reference the shared company on ${page.route}`);
       }
       const faq = page.schemaNodes.find(node => node['@type'] === 'FAQPage');
       const count = Array.isArray(faq?.mainEntity) ? faq.mainEntity.length : 0;
@@ -243,8 +254,8 @@ function checkSchemaContracts() {
       if (!schemaHasType(page.schemaNodes, 'FAQPage')) fail(`Location FAQPage missing on ${page.route}`);
       const localBusinessCount = page.schemaNodes.filter(node => node['@type'] === 'LocalBusiness').length;
       if (localBusinessCount > 1) fail(`Location route creates a duplicate LocalBusiness entity on ${page.route}`);
-      const serviceNode = page.schemaNodes.find(node => node['@type'] === 'Service');
-      if (serviceNode?.provider?.['@id'] !== `${SITE_URL}/#localBusiness`) fail(`Location Service provider must reference the shared company entity on ${page.route}`);
+      const serviceNode = page.schemaNodes.find(node => node['@type'] === 'Service' && node['@id'] === `${SITE_URL}${page.route}#service`);
+      if (serviceNode?.provider?.['@id'] !== COMPANY_ID) fail(`Location Service provider must reference the shared company entity on ${page.route}`);
       const expectedAreaType = ['/location/taipei/', '/location/new-taipei/'].includes(page.route) ? 'City' : 'AdministrativeArea';
       if (serviceNode?.areaServed?.['@type'] !== expectedAreaType) {
         fail(`Location Service areaServed must be ${expectedAreaType} on ${page.route}`);

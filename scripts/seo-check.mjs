@@ -220,13 +220,13 @@ function checkSchemaContracts() {
     }
     if (ownerRoutes.has(page.route)) {
       const canonical = `${SITE_URL}${page.route}`;
-      const isHospitalCurtain = page.route === legacyMap.P012;
-      const entityId = `${canonical}${isHospitalCurtain ? '#service' : '#product'}`;
+      // Product pages in this catalog are quote-only, custom-order services.
+      // Keep their structured entity aligned with the available offer flow.
+      const entityId = `${canonical}#service`;
       const pageEntity = page.schemaNodes.find(node => node['@id'] === `${canonical}#webpage`);
       const primaryEntity = page.schemaNodes.find(node => node['@id'] === entityId);
       const breadcrumb = page.schemaNodes.find(node => node['@id'] === `${canonical}#breadcrumb`);
-      const requiredType = isHospitalCurtain ? 'Service' : 'Product';
-      if (primaryEntity?.['@type'] !== requiredType) fail(`${requiredType} schema missing on ${page.route}`);
+      if (primaryEntity?.['@type'] !== 'Service') fail(`Service schema missing on ${page.route}`);
       if (pageEntity?.['@type'] !== 'WebPage' || pageEntity.isPartOf?.['@id'] !== WEBSITE_ID
         || pageEntity.mainEntity?.['@id'] !== entityId || primaryEntity?.mainEntityOfPage?.['@id'] !== pageEntity['@id']) {
         fail(`Product WebPage and primary entity references do not match on ${page.route}`);
@@ -241,8 +241,8 @@ function checkSchemaContracts() {
         || schemaHasType(page.schemaNodes, 'Offer') || schemaHasType(page.schemaNodes, 'AggregateOffer')) {
         fail(`Schema must omit offers for reference budgets on ${page.route}`);
       }
-      if (isHospitalCurtain && (schemaHasType(page.schemaNodes, 'Product') || primaryEntity?.provider?.['@id'] !== COMPANY_ID)) {
-        fail(`Medical curtain service must reference the shared company on ${page.route}`);
+      if (schemaHasType(page.schemaNodes, 'Product') || primaryEntity?.provider?.['@id'] !== COMPANY_ID) {
+        fail(`Quote-only curtain service must reference the shared company and omit Product schema on ${page.route}`);
       }
       const faq = page.schemaNodes.find(node => node['@type'] === 'FAQPage');
       const count = Array.isArray(faq?.mainEntity) ? faq.mainEntity.length : 0;
@@ -430,11 +430,8 @@ function checkApacheRouting() {
     );
     assertMatch(legacyHtml, canonicalRegex, `legacy canonical for ${legacyId}`, legacyHtmlPath);
 
-    const rewriteRegex = new RegExp(
-      `RewriteRule\\s+\\^products\\/${legacyId}\\/\\?\\$\\s+${escapeRegex(slugPath)}\\s+\\[R=301,L\\]`,
-      'i'
-    );
-    assertMatch(htaccess, rewriteRegex, `301 rule for ${legacyId}`, htaccessPath);
+    const rewriteRule = `RewriteRule ^products/${legacyId}(?:/index\\.html|/?)$ ${slugPath} [R=301,L]`;
+    assertIncludes(htaccess, rewriteRule, `301 explicit-index and directory rule for ${legacyId}`, htaccessPath);
   }
 }
 

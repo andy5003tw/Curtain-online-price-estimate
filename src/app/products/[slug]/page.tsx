@@ -825,28 +825,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }));
 
   const webPageId = `${canonicalProductUrl}#webpage`;
-  const entityId = `${canonicalProductUrl}${isHospitalCurtain ? '#service' : '#product'}`;
-  const primaryEntity = {
-    '@id': entityId,
+  const serviceId = `${canonicalProductUrl}#service`;
+  // Each style is made to measure. The visible price table is a budget guide.
+  const serviceSchema = {
+    '@type': 'Service',
+    '@id': serviceId,
+    name: isHospitalCurtain ? '醫療隔簾訂製與施工' : `${product.name}訂製與安裝`,
     url: canonicalProductUrl,
     image: absoluteUrl(product.image),
     description: details.fullDesc,
-    mainEntityOfPage: { '@id': webPageId },
-  };
-  // Price tables show reference budgets. Confirmed amounts depend on materials and measurement.
-  const productOrServiceSchema = isHospitalCurtain ? {
-    ...primaryEntity,
-    '@type': 'Service',
-    name: '醫療隔簾訂製與施工',
     provider: { '@id': businessEvidence.companyEntity.id },
-  } : {
-    ...primaryEntity,
-    '@type': 'Product',
-    name: product.name,
-    sku: product.id,
-    brand: { '@type': 'Brand', name: COMPANY_NAME },
-    material: v3.material,
-    color: v3.colorOptions,
+    mainEntityOfPage: { '@id': webPageId },
   };
 
   const faqSchema = pageFaqs.length > 0 ? {
@@ -881,9 +870,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         name: productHeroTitle,
         isPartOf: { '@id': WEBSITE_ID },
         breadcrumb: { '@id': breadcrumbId },
-        mainEntity: { '@id': entityId },
+        mainEntity: { '@id': serviceId },
       },
-      productOrServiceSchema,
+      serviceSchema,
       howToData,
       breadcrumbSchema,
       ...(faqSchema ? [faqSchema] : []),

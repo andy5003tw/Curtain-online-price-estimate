@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
 
   const locationCopy = buildLocationCopy(pageData);
   const title = `${locationCopy.title} | 宏森開發窗簾`;
-  const description = locationCopy.description;
+  const description = pageData.seoDescription ?? locationCopy.description;
   const pagePath = `/location/${pageData.id}/`;
 
   return {

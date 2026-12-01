@@ -5,6 +5,7 @@
 - 今日已發布 sitemap 與文章日期、產品延伸閱讀的 404 來源修正，以及 P009／P005 規格文案、FAQ 和共用產品卡。正式站再次核對 368 個不重複檔案，HTTP／SHA-256 全數相符。
 - P005 的新版已在台北 14:30:39 由 Google 重新檢索，網址審查通過，強化只列導覽標記。11/29 產品摘要總表仍保留舊檢索的待處理項目，後續核對報表更新。現行 SEO／GEO 佇列來源檢查通過，為 `observation_only`、0 Round。
 - Google 已讀取更新的 sitemap，確認 63 個網址、0 錯誤、0 警告。P008 於台北 14:50:45 重抓，索引與導覽標記均通過。P008 的 `Service` 與頁面提供的訂製詢價相符，Schema.org 驗證為 0 錯誤、0 警告。Bing sitemap 與索引樣本查核已入本機執行計畫。
+- Bing 摘要補強已發布羅馬簾、直立簾及 18 個地區頁。17:14 台北核對 153 個發布檔，HTTP 200、長度與 SHA-256 全數相符。52 個既有產品舊址仍單跳 301。Bing 即時檢查羅馬簾及新莊頁均無 SEO/GEO 問題，Recommendations 等待索引更新。IndexNow 已通知 27 個經公開驗收的網址，回 HTTP 202，等待金鑰驗證與後台收件紀錄。
 - 12/02、12/16 的三題 GEO 觀測排程及題組留存本機，GitHub 追蹤執行器與變更摘要。 [本日變更與驗收](Weekly%20SOP/2026-12-01-change-log.md) · [整合 PR](https://github.com/andy5003tw/Curtain-online-price-estimate/pull/1)
 
 ## 2026-11-27 產品摘要修復
@@ -84,6 +85,8 @@ npm.cmd run seo:preflight
 ```
 
 正式部署依 [FTP 驗證與部署指引](.agents/skills/curtain-online-seo-geo/references/validation-deploy.md)及當前 queue 契約進行：先執行 dry-run，再依授權範圍部署並公開驗收。同大小檔案只有遠端 SHA-256 一致才略過；比對失敗則上傳，`-Force` 用於確需強制上傳的情況。
+
+公開驗收後，可用 `node scripts/submit-indexnow.mjs <public-verification.json> <changed-urls.txt> <receipt.json>` 試算本次實際變更的正式網址。通過後以同一收據路徑加 `--submit` 提交。HTTP 202 代表已收到並等待金鑰驗證，抓取與索引狀態由 Bing 後台確認。 [IndexNow 協定](https://www.indexnow.org/documentation)
 
 ## 歷史查證
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { createContext, useContext, useEffect, useId, useState, Suspense, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Calculator, CheckCircle2, ChevronRight } from 'lucide-react';
 import ProductScrollMenu from '@/components/ProductScrollMenu';
+import { trackCalculatorEstimate } from '@/lib/analytics';
 import { buildCalculatorUrl } from '@/lib/seo';
 import { serviceFeePolicy } from '@/data/serviceFees';
 
@@ -96,6 +97,7 @@ export function CalculatorForm({ products: bootstrapProducts }: CalculatorClient
   const [width, setWidth] = useState<number | ''>('');
   const [height, setHeight] = useState<number | ''>('');
   const [quoteResponse, setQuoteResponse] = useState<QuoteResponse | null>(null);
+  const lastTrackedResult = useRef<CalcResult | null>(null);
   const widthValue = Number(width);
   const heightValue = Number(height);
   const validRequest = !!selectedProduct && products.some(product => product.id === selectedProduct) && widthValue > 0 && heightValue > 0;
@@ -152,14 +154,19 @@ export function CalculatorForm({ products: bootstrapProducts }: CalculatorClient
           throw new Error('估價服務目前不可用，請改用正式站。');
         }
         const payload = (await res.json()) as CalcApiResponse;
-        if (!res.ok || !payload.ok) {
-          const message = payload && !payload.ok ? payload.message : '目前無法計算，請稍後再試。';
-          throw new Error(message);
+        if (controller.signal.aborted) return;
+        if (!res.ok || payload?.ok !== true) {
+          const message = payload && !payload.ok ? payload.message : undefined;
+          throw new Error(message || '目前無法計算，請稍後再試。');
+        }
+        if (!payload.data || ![payload.data.material_cost, payload.data.install_cost, payload.data.total_price]
+          .every(amount => Number.isFinite(amount) && amount >= 0)) {
+          throw new Error('估價結果格式無效，請稍後再試。');
         }
         setQuoteResponse({ key: quoteKey, data: payload.data, error: null });
       })
       .catch((error: unknown) => {
-        if (error instanceof Error && error.name === 'AbortError') {
+        if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
           return;
         }
         setQuoteResponse({ key: quoteKey, data: null, error: error instanceof Error ? error.message : '目前無法計算，請稍後再試。' });
@@ -167,6 +174,12 @@ export function CalculatorForm({ products: bootstrapProducts }: CalculatorClient
 
     return () => controller.abort();
   }, [widthValue, heightValue, selectedProduct, selectedArea, isGitHubPages, validRequest, quoteKey]);
+
+  useEffect(() => {
+    if (!result || lastTrackedResult.current === result) return;
+    lastTrackedResult.current = result;
+    trackCalculatorEstimate(selectedProduct);
+  }, [result, selectedProduct]);
 
   const activeProduct = products.find((product) => product.id === selectedProduct);
   const selectedProductExists = !!activeProduct;

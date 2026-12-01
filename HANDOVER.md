@@ -8,6 +8,10 @@
 - Bing 摘要補強已發布羅馬簾、直立簾及 18 個地區頁。17:14 台北核對 153 個發布檔，HTTP 200、長度與 SHA-256 全數相符。52 個既有產品舊址仍單跳 301。Bing 即時檢查羅馬簾及新莊頁均無 SEO/GEO 問題，Recommendations 等待索引更新。IndexNow 已通知 27 個經公開驗收的網址，回 HTTP 202，等待金鑰驗證與後台收件紀錄。
 - 12/02、12/16 的三題 GEO 觀測排程及題組留存本機，GitHub 追蹤執行器與變更摘要。 [本日變更與驗收](Weekly%20SOP/2026-12-01-change-log.md) · [整合 PR](https://github.com/andy5003tw/Curtain-online-price-estimate/pull/1)
 
+### 12/01 T3 GA4 正式發布
+
+- 台北 **22:49:55** 獨立發布，519 檔上傳及公開 SHA-256 回讀通過，已備份 514 個覆寫檔。正式估價頁的 `line_click`、`phone_click`、`calculator_estimate` 在台北 **22:51** 的 DebugView 各有 1 筆。 [T3 發布與收件](<Weekly SOP/2026-12-01-change-log.md#t3-ga4-正式發布>)
+
 ## 2026-11-27 產品摘要修復
 
 - 12 個依尺寸、選樣與丈量報價的訂製款式改用 `Service` 結構化資料，P012 醫院隔簾沿用 `Service`。P001–P013 的舊版 `index.html` 以 301 導向對應正式頁。

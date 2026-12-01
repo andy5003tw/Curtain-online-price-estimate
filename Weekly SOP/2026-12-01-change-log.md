@@ -24,3 +24,10 @@
 ## 版本與驗收
 
 本機 81 頁建置、SEO check、preflight、Owner 14/14、SOP 控制項回歸以及 AI 觀測腳本測試均通過。GitHub 工作分支為 `codex/seo-geo-v3-optimization`。[既有整合 PR](https://github.com/andy5003tw/Curtain-online-price-estimate/pull/1)
+
+## T3 GA4 正式發布
+
+- 以 `8927cc3` 與四個 T3 來源檔獨立匯出。浮動 LINE 選單會停止點擊冒泡，因此在捕獲階段記錄點擊。隔離瀏覽器驗收浮動 LINE、電話及成功試算各觸發一次。Build、SEO check、preflight、Owner 14/14 均通過。
+- 依 dry-run 名單備份 **514 檔**，再上傳 5 個 JS、448 個 RSC、66 個 HTML。台北 **22:49:55** 完成，**519 檔上傳、0 失敗**。回讀 **519/519** HTTP 200 且 SHA-256 相符，63 個正式頁的標題、摘要、canonical、正文、JSON-LD 比對通過。sitemap 63 個網址與 52 個產品舊址轉址通過。
+- 以正式估價頁的範例測試，估價 API 回 HTTP 200。兩次標記測試的 `line_click`、`phone_click`、`calculator_estimate` 均回 HTTP 204。台北 **22:51** 的 GA4 DebugView 顯示三事件各 1 筆，對應該次有視窗瀏覽器的測試。另用 Tag Assistant 核對一次有效試算。測試中已阻止撥號及 LINE 聯繫動作。
+- 來源雜湊、備份、上傳清單、公開回讀與 DebugView 原始證據保存在本機 `Weekly SOP/execution/2026-12-01-t3-ga4-release/`。

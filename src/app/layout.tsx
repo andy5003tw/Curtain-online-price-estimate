@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import './globals.css';
+import Analytics from '@/components/Analytics';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingLineBtn from '@/components/FloatingLineBtn';
@@ -98,19 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Script id="hong-sen-analytics" strategy="afterInteractive">{`
-          if (window.location.hostname === 'online.hong-sen.com') {
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-            window.gtag('js', new Date());
-            window.gtag('config', 'G-P5Y4Z28FEE', {cookie_domain: 'hong-sen.com'});
-
-            const analytics = document.createElement('script');
-            analytics.async = true;
-            analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-P5Y4Z28FEE';
-            document.head.appendChild(analytics);
-          }
-        `}</Script>
+        <Analytics />
         <Header />
         <main>{children}</main>
         <Footer />

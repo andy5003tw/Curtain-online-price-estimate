@@ -7,31 +7,39 @@ import { absoluteUrl, productPath } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
-const homepageLastModified = '2026-09-10';
-const locationHubLastModified = '2026-09-10';
+const coreLastModified: Partial<Record<string, string>> = {
+  '/': '2026-12-01',
+  '/about/': '2026-11-05',
+  '/location/': '2026-11-26',
+  '/products/': '2026-12-01',
+  '/calculator/': '2026-11-18',
+  '/cases/': '2026-09-25',
+  '/blog/': '2026-11-25',
+};
+
+const pillarLastModified: Partial<Record<string, string>> = {
+  blackout: '2026-11-26',
+  'living-room': '2026-11-18',
+};
+
+// The 11/26 release updated the Service entities on all published area pages.
+const geoServiceSchemaLastModified = '2026-11-26';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const dateCandidates = [
-    ...products.map(product => product.updatedAt),
-    ...knowledgePosts.map(post => post.date),
-    ...locationPages.map(page => page.lastModified),
-  ].sort();
-  const siteUpdatedAt = dateCandidates[dateCandidates.length - 1] || '2026-05-12';
-
   // Core static pages
   const staticPages = [
-    '',
-    '/about',
-    '/location',
-    '/products',
-    '/calculator',
-    '/cases',
-    '/blog',
+    '/',
+    '/about/',
+    '/location/',
+    '/products/',
+    '/calculator/',
+    '/cases/',
+    '/blog/',
   ].map(route => ({
-    url: absoluteUrl(route === '' ? '/' : `${route}/`),
-    lastModified: route === '' ? homepageLastModified : route === '/location' ? locationHubLastModified : siteUpdatedAt,
+    url: absoluteUrl(route),
+    lastModified: coreLastModified[route],
     changeFrequency: 'monthly' as const,
-    priority: route === '' ? 1 : 0.8,
+    priority: route === '/' ? 1 : 0.8,
   }));
 
   // Dynamic product pages
@@ -44,14 +52,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const curtainPages = pillarPages.map(page => ({
     url: absoluteUrl(`/curtain/${page.id}/`),
-    lastModified: siteUpdatedAt,
+    lastModified: pillarLastModified[page.id],
     changeFrequency: 'monthly' as const,
     priority: 0.75,
   }));
 
   const geoPages = locationPages.map(page => ({
     url: absoluteUrl(`/location/${page.id}/`),
-    lastModified: page.lastModified,
+    lastModified: page.lastModified > geoServiceSchemaLastModified ? page.lastModified : geoServiceSchemaLastModified,
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));
@@ -59,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Dynamic blog posts
   const blogPosts = knowledgePosts.map(post => ({
     url: absoluteUrl(`/blog/${post.id}/`),
-    lastModified: post.date,
+    lastModified: post.updatedAt ?? post.date,
     changeFrequency: 'monthly' as const,
     priority: 0.6,
   }));

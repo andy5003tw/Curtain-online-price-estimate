@@ -24,6 +24,7 @@ export interface KnowledgePost {
   category: string;
   tags: string[];
   date: string;
+  updatedAt?: string;
   readMin: number;
   coverImage: string;
   contentHtml: string;
@@ -70,6 +71,7 @@ export const knowledgePosts: KnowledgePost[] = [
     category: 'product-deep-dives',
     tags: ['調光簾', '柔紗簾', '竹簾', '風琴簾', '木百葉窗簾', '醫院窗簾', '防潮', '遮光'],
     date: '2024-04-10',
+    updatedAt: '2026-12-01',
     readMin: 10,
     coverImage: '/blog/material-guide-cover.webp',
     faqs: [
@@ -79,7 +81,7 @@ export const knowledgePosts: KnowledgePost[] = [
       },
       {
         question: '為什麼風琴簾可以隔熱？',
-        answer: '風琴簾具備獨特的蜂巢結構，能在中空層留住靜止空氣，有效阻絕熱空氣與噪音。'
+        answer: '風琴簾的中空蜂巢可形成空氣層。比較隔熱時請核對布料、蜂巢層數、玻璃和安裝縫隙；隔音與耗電量需要所選型號在相同條件下的測試資料。'
       }
     ],
     contentHtml: `
@@ -87,9 +89,9 @@ export const knowledgePosts: KnowledgePost[] = [
       <p>現代裝潢中最熱門的兩款窗簾莫過於<strong><a href="/products/zebra-blinds/">調光簾</a></strong>（俗稱斑馬簾）與<strong><a href="/products/soft-sheer-blinds/">柔紗簾</a></strong>。</p>
       <p>調光簾透過一布一紗的雙層交錯滾動設計，能自由切換「透光」與「遮蔽」模式，實用性極高。而柔紗簾則是進階的奢華選擇，它將葉片懸浮在兩層輕紗之間，能營造出如雲端般極致柔美的光線，是追求頂級質感的首選。</p>
 
-      <h2>自然禪風與節能首選：木百葉、竹簾與風琴簾</h2>
+      <h2>木百葉、竹簾與風琴簾：材質與窗型比較</h2>
       <p>熱愛自然材質的屋主，一定會考慮<strong><a href="/products/wooden-blinds/">木百葉窗簾</a></strong>。天然的木頭紋理能大幅提升空間的溫潤感；若追求古樸的東方韻味，<strong><a href="/products/bamboo-blinds/">竹簾</a></strong>透氣極佳的特性也能帶來截然不同的氛圍。</p>
-      <p>值得一提的是被譽為「節能神器」的<strong><a href="/products/honeycomb-blinds/">風琴簾</a></strong>（蜂巢簾）。其獨特的六角形蜂巢結構，不僅美觀，更能在中空層留住靜止空氣，有效阻絕室外高溫或冷空氣，具備極佳的恆溫與隔斷噪音效果。</p>
+      <p><strong><a href="/products/honeycomb-blinds/">風琴簾</a></strong>（蜂巢簾）的中空結構可形成空氣層。西曬窗選款時，可比較蜂巢層數、布料、玻璃與安裝方式。若需要估計省電或隔音幅度，請先查看指定型號的測試資料及對照條件；實際耗電量還與空調設定及使用時間有關。</p>
 
       <h2>特殊環境專用：醫院窗簾的嚴格標準</h2>
       <p>除了居家窗簾，醫療、長照或部分商業空間通常需要先確認安全、維護與施工條件。規劃<strong><a href="/products/hospital-curtains/">醫院隔簾</a></strong>時，每組隔簾對應防焰標籤及證明；抗菌可依需求加價，確認布樣後提供該款相關證明。耐洗條件、頂部通風網與施工方式應依所選材料及場域需求確認，可參考<a href="/cases/">施工案例</a>。</p>
@@ -275,6 +277,7 @@ export const knowledgePosts: KnowledgePost[] = [
     category: 'budgeting',
     tags: ['窗簾價格多少合理', '窗簾價格', '訂製窗簾價格', '窗簾價格試算', '百葉窗價格試算', '窗簾安裝費用', '窗簾訂做價格', '訂做窗簾價格', '窗簾報價', '捲簾', '風琴簾'],
     date: '2026-05-21',
+    updatedAt: '2026-11-26',
     readMin: 6,
     coverImage: '/blog/curtain-price-guide-2026.webp',
     faqs: [
@@ -384,6 +387,7 @@ export const knowledgePosts: KnowledgePost[] = [
     category: 'maintenance',
     tags: ['防潮', '鋁百葉窗簾', '捲簾'],
     date: '2026-04-12',
+    updatedAt: '2026-12-01',
     readMin: 5,
     coverImage: '/blog/prevent-curtain-mold.webp',
     faqs: [
@@ -393,7 +397,7 @@ export const knowledgePosts: KnowledgePost[] = [
       },
       {
         question: '浴室適合裝什麼窗簾？',
-        answer: '浴室強烈建議安裝鋁百葉窗簾或具備防水塗層的捲簾，這類材質不吸水，能從根本預防霉菌滋生。'
+        answer: '浴室可比較適用潮濕空間的鋁百葉或捲簾。選捲簾前請核對布料的防潑水規格、五金耐潮性和是否會直接淋水。保持通風並讓窗邊乾燥，以減少積濕。'
       }
     ],
     contentHtml: `
@@ -408,7 +412,7 @@ export const knowledgePosts: KnowledgePost[] = [
       </ol>
 
       <h2>防潮首選推薦</h2>
-      <p>在浴室或高濕度區域，我們強烈建議使用<strong><a href="/products/aluminum-blinds/">鋁百葉窗簾</a></strong>或具備<strong>防水塗層的捲簾</strong>。這類材質完全不吸水，日常只需擦拭即可保持乾燥，是預防發霉的最根本方案。</p>
+      <p>浴室或高濕度區域可比較<strong><a href="/products/aluminum-blinds/">鋁百葉窗簾</a></strong>與<strong><a href="/products/roller-blinds/">捲簾</a></strong>。若選捲簾，請依布料標示確認防潑水與清潔方式，並核對滾軸、支架等五金是否適用潮濕環境。窗戶會直接淋水時，丈量時應另行確認安裝位置與規格。使用後保持通風，讓窗框及窗邊乾燥。</p>
     `
   },
   {

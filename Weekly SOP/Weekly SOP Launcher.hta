@@ -1471,12 +1471,13 @@
       return true;
     }
 
-    function setButtonState(id, disabled, label, title) {
+    function setButtonState(id, disabled, label, title, visible) {
       var btn = document.getElementById(id);
       if (!btn) { return; }
       btn.disabled = !!disabled;
       if (label) { btn.innerText = label; }
       btn.title = title || "";
+      if (typeof visible === "boolean") { btn.style.display = visible ? "" : "none"; }
     }
 
     function getEffectiveWorkflowProjection(root) {
@@ -1567,19 +1568,19 @@
         typeof uiQueue.total_rounds === "number" && Number(uiQueue.total_rounds) === expectedTotal &&
         typeof uiQueue.is_observation === "boolean" && typeof uiQueue.is_local_validated === "boolean" &&
         typeof uiQueue.is_awaiting_implemented === "boolean" && typeof uiQueue.is_copied_pending === "boolean";
+      var receiptGate = uiQueue ? uiQueue.receipt_gate : null;
+      if (!receiptGate || typeof receiptGate.passed !== "boolean" || typeof receiptGate.reason !== "string" || !receiptGate.reason || Number(receiptGate.round) !== expectedRound) { uiBound = false; }
       if (uiBound) { state = uiState; } else { queue = readJsonIfExists(root + "\\latest\\seo-geo-action-queue.json"); }
       var activeRound = uiBound ? Number(uiQueue.active_round) : expectedRound;
       var totalRounds = uiBound ? Number(uiQueue.total_rounds) : Number(state.total_rounds || (state.prompt_files ? state.prompt_files.length : 0) || 0);
-      var isObservation = uiBound && uiQueue.is_observation === true;
+      var isObservation = uiBound ? uiQueue.is_observation === true : state.status === "observation_only";
       var isAwaitingImplemented = uiBound && uiQueue.is_awaiting_implemented === true;
       var isLocalValidated = uiBound && uiQueue.is_local_validated === true;
-      var receiptGate = uiQueue ? uiQueue.receipt_gate : null;
-      if (!receiptGate || typeof receiptGate.passed !== "boolean" || typeof receiptGate.reason !== "string" || !receiptGate.reason || Number(receiptGate.round) !== activeRound) { uiBound = false; }
       var reasons = trust ? asArray(trust.reasons) : [];
       if (!uiBound) {
         var uiReason = reasons.length ? "佇列來源檢查未通過：" + reasons.join("；") :
           (uiProjection && uiProjection.primary_action && uiProjection.primary_action.reason ? uiProjection.primary_action.reason : "UI projection 不屬於目前 queue／Round");
-        reasons = reasons.concat([uiReason]);
+        if (!reasons.length) { reasons = [uiReason]; }
         receiptGate = { passed: false, reason: uiReason, round: activeRound };
         uiProjection = { consistent: false, state: "projection_error", primary_action: { id: "NONE", enabled: false, reason: uiReason }, actions: {} };
       }
@@ -1748,7 +1749,8 @@
           canGenerate ? (latestImport.isDuplicate ?
             "重複檔案，報表未更新；若繼續只會沿用舊 7d/28d baseline" :
             "讀取 latest 7d/28d 與 target registry 產生 queue") :
-            (!hasPwsh ? "找不到 pwsh；請先安裝 PowerShell 7" : "需先有 fresh 7d 報表與有效 target registry"));
+            (!hasPwsh ? "找不到 pwsh；請先安裝 PowerShell 7" : "需先有 fresh 7d 報表與有效 target registry"),
+          !queue.exists || queue.isStale);
         setButtonState("btnOpenSeoGeoActionPlan", !hasPlanHtml, "查看目前 SEO/GEO 優化報表",
           hasPlanHtml ? "開啟 latest action plan HTML" : "尚未產生 action plan");
         var singlePageReviewCount = asArray(optionalItems).filter(function (item) { return item && (item.review_type === "single_page_p0_review" || item.review_type === "single_page_alignment_review"); }).length;
@@ -1849,7 +1851,7 @@
           return;
         }
 
-        if (latestImport.isDuplicate && (!queue.exists || queue.isObservation)) {
+        if (latestImport.isDuplicate && (!queue.exists || (!queue.isStale && queue.isObservation))) {
           renderWorkflowPanel(
             "warn",
             "流程狀態：重複檔案，報表未更新",
@@ -1868,7 +1870,7 @@
         }
 
         if (queue.isStale) {
-          renderWorkflowPanel("error", "流程狀態：stale_plan", "queue 建立後 registry 或 source SHA 已變更，已停用 Copy／Advance。下一步：按「產生 SEO/GEO 優化建議」建立新的 queue。原因：" + asArray(queue.provenance.reasons).join("；"));
+          renderWorkflowPanel("error", "流程狀態：stale_plan", "佇列檢查未通過，已停用 Copy／Advance。下一步：按「產生 SEO/GEO 優化建議」建立新的 queue。\n原因：" + asArray(queue.provenance.reasons).join("；"));
           return;
         }
 
@@ -1901,7 +1903,7 @@
       } catch (e) {
         setButtonState("btnFetchGscLatest", true, "抓取最新 7d／28d 報表", "流程狀態讀取失敗");
         setButtonState("btnRunAuto", true, "手動匯入 GSC ZIP（備援）", "流程狀態讀取失敗");
-        setButtonState("btnRunSeoGeoActionPlan", true, "產生 SEO/GEO 優化建議", "流程狀態讀取失敗");
+        setButtonState("btnRunSeoGeoActionPlan", true, "產生 SEO/GEO 優化建議", "流程狀態讀取失敗", false);
         setButtonState("btnSeoGeoReportSmart", true, "更新／開啟 SEO/GEO 行動報告", "流程狀態讀取失敗");
         setButtonState("btnSeoGeoNextSmart", true, "執行目前下一步", "流程狀態讀取失敗");
         setButtonState("btnCopySeoGeoAiPrompt", true, "複製目前 Round", "流程狀態讀取失敗");
@@ -2009,7 +2011,7 @@
           "\nactive_round：" + activeRoundLabel + " / total_rounds：" + totalRounds +
           "\ncompleted_rounds：" + (completed.length ? completed.join(", ") : "none") +
           "\ncopied_rounds：" + (copied.length ? copied.join(", ") : "none") +
-          "\nReceipt gate：" + (snapshot.receiptGate.passed ? "passed" : snapshot.receiptGate.reason);
+          "\nReceipt gate：" + (isStale ? "已停用" : (snapshot.receiptGate.passed ? "passed" : snapshot.receiptGate.reason));
         var currentRoundText = isObservation ? "監控模式" :
           ((snapshot.isAwaitingImplemented || isLocalValidated) ? activeRoundLabel : ("第 " + activeRoundLabel + " 輪／共 " + totalRounds + " 輪"));
         summary.innerText = "狀態：" + localizeLifecycleStatus(state.status) + " / " +
@@ -2423,7 +2425,7 @@
       }
     }
 
-    function runSeoGeoActionPlan(openAfter) {
+    function runSeoGeoActionPlan(openAfter, recoveryOnly) {
       var root = getRootFolder();
       if (!commandExists("pwsh")) {
         setStatusSummary("找不到 pwsh（PowerShell 7），無法產生 SEO/GEO 優化建議。\n不會 fallback 到 Windows PowerShell 5.1。", "error");
@@ -2456,6 +2458,11 @@
       }
 
       var existingQueue = getQueueSnapshot(root);
+      if (recoveryOnly && existingQueue.exists && !existingQueue.isStale) {
+        setStatusSummary("目前佇列已通過檢查，請依最新流程提示操作。", "warn");
+        updateWorkflowControls();
+        return;
+      }
       var duplicateWarning = latestImport.isDuplicate ?
         "警告：最近上傳的是重複檔案，報表未更新。\n若繼續，只會沿用上一次成功的 7d／28d baseline，產出不是新資料報告。\n\n" : "";
       if (existingQueue.exists) {
@@ -3136,6 +3143,7 @@
       }
       bindClick("btnFetchGscLatest", fetchLatestGscReports);
       bindClick("btnSeoGeoNextSmart", executeCurrentSeoGeoNextStep);
+      bindClick("btnRunSeoGeoActionPlan", function () { runSeoGeoActionPlan(true, true); });
       bindClick("btnOpenSeoGeoActionPlan", openLatestSeoGeoActionPlan);
       bindClick("btnImportAiVisibility", runAiVisibilityAutomation);
       bindClick("btnAnalyzeGscGenerativeAi", analyzeGscGenerativeAiExcel);
@@ -3188,6 +3196,7 @@
     <div class="section-title">目前 SEO/GEO（搜尋與生成式引擎優化）步驟</div>
     <div class="seo-geo-actions">
       <button id="btnSeoGeoNextSmart" class="btn-seo-geo">執行目前下一步</button>
+      <button id="btnRunSeoGeoActionPlan" type="button" class="btn-seo-geo" style="display:none" disabled>產生 SEO/GEO 優化建議</button>
       <button id="btnOpenSeoGeoActionPlan" class="btn-upload-fallback">查看目前 SEO/GEO 優化報表</button>
     </div>
     <p class="seo-geo-note">這個按鈕會依目前狀態自動切換為：複製 AI 指令、驗證並前進、部署預演、正式上傳、上線驗證，或記錄必要 lifecycle receipt。正式上傳與 28 天策略決策仍會要求你確認。</p>

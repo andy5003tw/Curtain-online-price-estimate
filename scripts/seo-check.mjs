@@ -467,6 +467,18 @@ function checkProductAreaFlow() {
     const html = readFileSafe(htmlPath);
     if (!html) continue;
 
+    // Flight also exposes React keys. A key derived from href plus an ordinal
+    // looks like an extra URL to crawlers even when the rendered href is valid.
+    const payloadPath = path.join(path.dirname(htmlPath), 'index.txt');
+    for (const [filePath, content] of [[htmlPath, html], [payloadPath, readFileSafe(payloadPath)]]) {
+      const flight = content.replaceAll('\\"', '"');
+      for (const [, key, href] of flight.matchAll(/\["\$","[^"]+","(\/[^"]+)",\{"href":"([^"]+)"/g)) {
+        if (key.startsWith(`${href}-`) && /^\d+$/.test(key.slice(href.length + 1))) {
+          fail(`URL-shaped React key ${key} exposed in ${path.relative(projectRoot, filePath)}`);
+        }
+      }
+    }
+
     assertIncludes(html, '可服務區域快速入口', 'service area quick entry text', htmlPath);
     assertIncludes(html, '直接估價此產品', 'direct product estimate text', htmlPath);
     assertIncludes(html, '前往整體估價頁', 'full calculator text', htmlPath);

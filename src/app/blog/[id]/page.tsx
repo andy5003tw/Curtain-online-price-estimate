@@ -78,6 +78,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
     headline: displayTitle,
     description: displayDescription,
     datePublished: `${post.date}T08:00:00+08:00`,
+    ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
     author: { 
       '@type': 'Organization', 
       name: COMPANY_NAME,
@@ -144,6 +145,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--stone-400)', fontSize: '0.85rem' }}>
               <Calendar size={14} /> {post.date}
             </div>
+            {post.updatedAt && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--stone-400)', fontSize: '0.85rem' }}>
+                更新於 <time dateTime={post.updatedAt}>{post.updatedAt}</time>
+              </div>
+            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--stone-400)', fontSize: '0.85rem' }}>
               <Clock size={14} /> 閱讀需 {post.readMin} 分鐘
             </div>

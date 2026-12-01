@@ -537,7 +537,7 @@ function createSnapshotHarness({
     document: { getElementById: (id) => elements.get(id) || null },
     getRootFolder: () => root,
     getSmartReportDecision: () => ({ action: 'none', title: 'fixture report state' }),
-    setButtonState: (id, disabled, label, reason) => state.buttons.set(id, { disabled, label, reason }),
+    setButtonState: (id, disabled, label, reason, visible) => state.buttons.set(id, { disabled, label, reason, visible }),
     renderWorkflowPanel: (type, title, detail) => state.workflowPanels.push({ type, title, detail }),
     commandExists: () => true,
     getWindowFreshness: (_root, window) => ({
@@ -572,7 +572,7 @@ function createSnapshotHarness({
   sandbox.asArray = (value) => value == null ? [] : (Array.isArray(value) ? value : [value]);
   sandbox.arrayContains = (values, target) => (values || []).some((value) => Number(value) === Number(target));
   sandbox.readTextIfExists = () => 'fixture action plan log';
-  sandbox.setButtonState = (id, disabled, label, reason) => state.buttons.set(id, { disabled, label, reason });
+  sandbox.setButtonState = (id, disabled, label, reason, visible) => state.buttons.set(id, { disabled, label, reason, visible });
   sandbox.renderWorkflowPanel = (type, title, detail) => state.workflowPanels.push({ type, title, detail });
   sandbox.ActiveXObject = function ActiveXObject() { return fso; };
   return { sandbox, state, elements };
@@ -632,6 +632,7 @@ let integrated = runSnapshotPanelCase('active receipt pending', {
 });
 assert.equal(integrated.state.buttons.get('btnAdvanceSeoGeoRound').disabled, true, 'pending receipt disables direct Advance');
 assert.equal(integrated.state.buttons.get('btnCopySeoGeoAiPrompt').disabled, false, 'pending receipt permits copying the current Round');
+assert.equal(integrated.state.buttons.get('btnRunSeoGeoActionPlan').visible, false, 'the recovery button is hidden while the current queue is active');
 assert.match(integrated.elements.get('queueStatusBody').innerHTML, /projection-state-generated-at/, 'panel state must come from the same UI projection as the gate');
 assert.doesNotMatch(integrated.elements.get('queueStatusBody').innerHTML, /file-state-generated-at/, 'panel must not combine disk state with projection gate');
 assert.match(integrated.elements.get('queueStatusBody').innerHTML, /projection-only queue task/, 'panel queue details must come from the bound projection snapshot');
@@ -663,6 +664,52 @@ integrated = runSnapshotPanelCase('stale provenance', {
 });
 assert.equal(integrated.state.buttons.get('btnAdvanceSeoGeoRound').disabled, true, 'stale provenance disables direct Advance');
 assert.equal(integrated.state.buttons.get('btnCopySeoGeoAiPrompt').disabled, true, 'stale provenance disables direct Copy');
+
+const staleObservation = makeQueueState({
+  status: 'observation_only', active_round: 0, next_round: 0, total_rounds: 0, copied_rounds: [], prompt_files: [],
+});
+const monitorStaleReason = 'monitor_only_source_fingerprint_mismatch';
+integrated = runSnapshotPanelCase('stale observation with source drift', {
+  stateDoc: staleObservation,
+  uiProjection: makeBoundUiProjection(staleObservation, { consistent: false, trustReasons: [staleReason, monitorStaleReason] }),
+}, {
+  expectedStale: true,
+  expectedGate: false,
+  expectedPrimary: { id: 'NONE', enabled: false },
+  expectedPanelClass: 'queue-panel error',
+  panelText: /目前：監控模式/,
+});
+const staleWorkflow = integrated.state.workflowPanels.at(-1);
+assert.equal(staleWorkflow.title, '流程狀態：stale_plan');
+assert.equal(staleWorkflow.detail.split(staleReason).length - 1, 1, 'workflow lists each source reason once');
+assert.equal(integrated.elements.get('queueStatusBody').innerHTML.split(monitorStaleReason).length - 1, 1, 'queue details list each source reason once');
+assert(/<button id="btnRunSeoGeoActionPlan"\s/.test(hta), 'the recovery button is present in the HTA markup');
+assert.match(extractFunction(hta, 'init'), /bindClick\("btnRunSeoGeoActionPlan", function \(\) \{ runSeoGeoActionPlan\(true, true\); \}\)/, 'the button invokes the guarded recovery path');
+assert.equal(integrated.state.buttons.get('btnRunSeoGeoActionPlan').visible, true, 'an expired observation queue shows the recovery button');
+assert.equal(integrated.state.buttons.get('btnRunSeoGeoActionPlan').disabled, false, 'fresh input permits regenerating an expired observation queue');
+assert.doesNotMatch(integrated.elements.get('queueStatusSummary').innerText, /第 1 輪／共 0 輪/);
+
+const recoveryMessages = [];
+const recoveryPrompts = [];
+integrated.sandbox.setStatusSummary = (message) => recoveryMessages.push(message);
+integrated.sandbox.confirm = (message) => { recoveryPrompts.push(message); return false; };
+const recoveryStart = hta.indexOf('    function runSeoGeoActionPlan(');
+const recoveryEnd = hta.indexOf('    function openLatestSeoGeoActionPlan(', recoveryStart);
+assert(recoveryStart >= 0 && recoveryEnd > recoveryStart, 'HTA recovery handler boundaries');
+vm.runInContext(hta.slice(recoveryStart, recoveryEnd), integrated.sandbox);
+integrated.sandbox.runSeoGeoActionPlan(true, true);
+assert.match(recoveryPrompts[0], /observation_only 監控清單/);
+assert.doesNotMatch(recoveryPrompts[0], /active Round/);
+const getFreshWindow = integrated.sandbox.getWindowFreshness;
+integrated.sandbox.getWindowFreshness = (...args) => ({ ...getFreshWindow(...args), mode: 'warn' });
+integrated.sandbox.updateWorkflowControls();
+assert.equal(integrated.state.buttons.get('btnRunSeoGeoActionPlan').disabled, true, 'expired GSC data disables recovery');
+assert.match(integrated.state.workflowPanels.at(-1).detail, /抓取最新 7d／28d 報表/);
+integrated.sandbox.getWindowFreshness = getFreshWindow;
+integrated.sandbox.getQueueSnapshot = () => ({ exists: true, isStale: false });
+integrated.sandbox.runSeoGeoActionPlan(true, true);
+assert.equal(recoveryPrompts.length, 1, 'click-time recovery cannot replace a queue that is now current');
+assert.match(recoveryMessages.at(-1), /目前佇列已通過檢查/);
 
 const projectionErrorState = makeQueueState();
 integrated = runSnapshotPanelCase('missing UI projection', {
@@ -699,6 +746,7 @@ integrated = runSnapshotPanelCase('UI projection active round mismatch', {
     passed: false,
     reason: 'projection is for round 2',
     round: 2,
+    stateSnapshot: { ...roundMismatchState, generated_at: 'mismatched-receipt-projection' },
   }),
 }, {
   expectedStale: true,
@@ -707,6 +755,7 @@ integrated = runSnapshotPanelCase('UI projection active round mismatch', {
   expectedPanelClass: 'queue-panel error',
   panelText: /projection is for round 2/,
 });
+assert.doesNotMatch(integrated.elements.get('queueStatusBody').innerHTML, /mismatched-receipt-projection/, 'an unmatched receipt must fall back to the on-disk queue state');
 
 const inconsistentState = makeQueueState();
 integrated = runSnapshotPanelCase('effective workflow identity mismatch', {

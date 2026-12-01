@@ -4,6 +4,7 @@
 
 - 今日已發布 sitemap 與文章日期、產品延伸閱讀的 404 來源修正，以及 P009／P005 規格文案、FAQ 和共用產品卡。正式站再次核對 368 個不重複檔案，HTTP／SHA-256 全數相符。
 - P005 的新版已在台北 14:30:39 由 Google 重新檢索，網址審查通過，強化只列導覽標記。11/29 產品摘要總表仍保留舊檢索的待處理項目，後續核對報表更新。現行 SEO／GEO 佇列來源檢查通過，為 `observation_only`、0 Round。
+- Google 已讀取更新的 sitemap，確認 63 個網址、0 錯誤、0 警告。P008 於台北 14:50:45 重抓，索引與導覽標記均通過。P008 的 `Service` 與頁面提供的訂製詢價相符，Schema.org 驗證為 0 錯誤、0 警告。Bing sitemap 與索引樣本查核已入本機執行計畫。
 - 12/02、12/16 的三題 GEO 觀測排程及題組留存本機，GitHub 追蹤執行器與變更摘要。 [本日變更與驗收](Weekly%20SOP/2026-12-01-change-log.md) · [整合 PR](https://github.com/andy5003tw/Curtain-online-price-estimate/pull/1)
 
 ## 2026-11-27 產品摘要修復

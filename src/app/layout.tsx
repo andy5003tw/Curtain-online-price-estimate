@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import Analytics from '@/components/Analytics';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingLineBtn from '@/components/FloatingLineBtn';
-import { absoluteUrl, CATALOG_URL, COMPANY_NAME, SITE_URL } from '@/lib/seo';
+import { absoluteUrl, COMPANY_NAME, SITE_URL } from '@/lib/seo';
+import { businessEvidence } from '@/data/businessEvidence';
 import { withBasePath } from '@/lib/base-path';
+import { serializeJsonLd } from '@/lib/schema';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -12,7 +15,7 @@ export const metadata: Metadata = {
     default: '宏森開發有限公司 | 專業窗簾訂製・三重・新北市',
     template: '%s | 宏森開發有限公司',
   },
-  description: '宏森開發自1996年提供專業窗簾訂做與施工服務，服務三重・新北市・台北地區。工廠直營，捲簾、蛇形簾、羅馬簾、百葉窗，立即線上估價！',
+  description: '宏森開發提供窗簾訂做、線上估價、丈量與施工服務，服務三重、新北市與台北主要地區；正式報價依窗型、材料、配件及施工條件確認。',
   keywords: ['窗簾', '窗簾訂製', '窗簾推薦', '捲簾', '蛇形窗簾', '羅馬簾', '百葉窗', '風琴簾', '調光簾', '三重窗簾', '新北市窗簾', '線上估價'],
   openGraph: {
     type: 'website',
@@ -20,24 +23,20 @@ export const metadata: Metadata = {
     url: absoluteUrl('/'),
     siteName: COMPANY_NAME,
     title: '宏森開發有限公司 | 專業窗簾訂製・三重・新北市',
-    description: '自1996年起專業窗簾訂製與施工，工廠直營最實惠。立即線上估價！',
+    description: '窗簾訂製、線上估價、丈量與施工服務；正式報價依現場條件確認。',
     images: [{ url: '/og-image.webp', width: 1200, height: 630, alt: '宏森窗簾' }],
   },
-  robots: { index: true, follow: true },
-  alternates: { canonical: absoluteUrl('/') },
 };
 
 const localBusinessSchema = {
-  '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
-  '@id': `${absoluteUrl('/')}#localBusiness`,
-  name: COMPANY_NAME,
+  '@id': businessEvidence.companyEntity.id,
+  name: businessEvidence.companyEntity.legalName,
   alternateName: '宏森窗簾',
   image: absoluteUrl('/banner_img/banner_01.webp'),
-  logo: absoluteUrl('/logo.webp'),
-  description: '自1996年起提供大台北地區專業窗簾訂製、丈量與施工服務。工廠直營，13種以上款式，免費到府丈量。',
-  url: absoluteUrl('/'),
-  telephone: '+886-2-8972-7322',
+  logo: businessEvidence.companyEntity.logo,
+  url: businessEvidence.companyEntity.url,
+  telephone: businessEvidence.companyEntity.telephone,
   email: 'andy5003@hong-sen.com',
   address: {
     '@type': 'PostalAddress',
@@ -52,10 +51,27 @@ const localBusinessSchema = {
     latitude: 25.0652,
     longitude: 121.4862,
   },
-  openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:00', closes: '12:00' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '13:30', closes: '18:00' },
+  openingHoursSpecification: businessEvidence.businessHours.openingHoursSpecification,
+  hasMap: 'https://maps.google.com/?q=宏森開發有限公司+新北市三重區',
+  sameAs: ['https://line.me/ti/p/fDWxUXkiZb'],
+  knowsAbout: [
+    '窗簾訂製',
+    '到府丈量流程',
+    '蛇形簾',
+    '調光簾',
+    '百葉窗',
+    '防焰窗簾',
+    '大台北窗簾施工'
   ],
+};
+
+const curtainServiceSchema = {
+  '@type': 'Service',
+  '@id': `${absoluteUrl('/')}#curtain-service`,
+  name: '窗簾訂製、線上估價、丈量與施工',
+  description: '提供大台北主要服務區的窗簾訂製、線上估價、丈量與施工服務；材料規格與正式報價依個別案件確認。',
+  url: absoluteUrl('/'),
+  provider: { '@id': businessEvidence.companyEntity.id },
   areaServed: [
     { '@type': 'City', name: '台北市' },
     { '@type': 'City', name: '新北市' },
@@ -64,30 +80,11 @@ const localBusinessSchema = {
     { '@type': 'AdministrativeArea', name: '板橋區' },
     { '@type': 'AdministrativeArea', name: '新莊區' },
   ],
-  priceRange: 'NT$',
-  hasMap: 'https://maps.google.com/?q=宏森開發有限公司+新北市三重區',
-  sameAs: [
-    CATALOG_URL,
-    'https://line.me/ti/p/fDWxUXkiZb',
-  ],
-  knowsAbout: [
-    '窗簾訂製',
-    '免費到府丈量',
-    '蛇形簾',
-    '調光簾',
-    '百葉窗',
-    '防焰窗簾',
-    '大台北窗簾施工'
-  ],
-  makesOffer: [
-    {
-      '@type': 'Offer',
-      itemOffered: {
-        '@type': 'Service',
-        name: '專業窗簾訂製與施工'
-      }
-    }
-  ]
+};
+
+const businessSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [localBusinessSchema, curtainServiceSchema],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -97,10 +94,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href={withBasePath('/banner_img/banner_01.webp')} as="image" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(businessSchema) }}
         />
       </head>
       <body>
+        <Analytics />
         <Header />
         <main>{children}</main>
         <Footer />

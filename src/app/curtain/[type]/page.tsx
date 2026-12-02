@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { pillarPages } from '@/data/pillarPages';
-import { products } from '@/data/products';
+import { customCurtainRelatedPriceDescription, products } from '@/data/products';
 import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, COMPANY_NAME, productPath } from '@/lib/seo';
 import { withBasePath } from '@/lib/base-path';
 import { ChevronRight } from 'lucide-react';
@@ -146,7 +146,9 @@ export default async function PillarPage({ params }: { params: Promise<{ type: s
                   <img src={withBasePath(product.image)} alt={product.name} style={{ width: '100%', height: '250px', objectFit: 'cover' }} loading="lazy" />
                   <div style={{ padding: '1.5rem' }}>
                     <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>{product.name}</h3>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--stone-600)', marginBottom: '1.5rem', lineHeight: 1.6 }}>{product.description}</p>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--stone-600)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
+                      {pageData.id === 'blackout' && product.id === 'P001' ? customCurtainRelatedPriceDescription : product.description}
+                    </p>
                     <Link href={productPath(product)} className="btn-outline" style={{ width: '100%', justifyContent: 'center' }}>了解詳情</Link>
                   </div>
                 </div>

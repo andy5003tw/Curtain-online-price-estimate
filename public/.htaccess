@@ -1,21 +1,57 @@
+ErrorDocument 404 /404.html
+
+# Next.js exports the site icon as an extensionless PNG.
+<Files "icon">
+  ForceType image/png
+</Files>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteRule ^products/P001/?$ /products/custom-curtains/ [R=301,L]
-  RewriteRule ^products/P002/?$ /products/seamless-sheer-curtains/ [R=301,L]
-  RewriteRule ^products/P003/?$ /products/s-fold-curtains/ [R=301,L]
-  RewriteRule ^products/P004/?$ /products/roman-shades/ [R=301,L]
-  RewriteRule ^products/P005/?$ /products/roller-blinds/ [R=301,L]
-  RewriteRule ^products/P006/?$ /products/aluminum-blinds/ [R=301,L]
-  RewriteRule ^products/P007/?$ /products/wooden-blinds/ [R=301,L]
-  RewriteRule ^products/P008/?$ /products/bamboo-blinds/ [R=301,L]
-  RewriteRule ^products/P009/?$ /products/honeycomb-blinds/ [R=301,L]
-  RewriteRule ^products/P010/?$ /products/zebra-blinds/ [R=301,L]
-  RewriteRule ^products/P011/?$ /products/soft-sheer-blinds/ [R=301,L]
-  RewriteRule ^products/P012/?$ /products/hospital-curtains/ [R=301,L]
-  RewriteRule ^products/P013/?$ /products/vertical-blinds/ [R=301,L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+
+  # Canonicalize production GET and HEAD requests without changing PHP submissions.
+  RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?online\.hong-sen\.com(?::[0-9]+)?$ [NC]
+  RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
+  RewriteCond %{HTTPS} !=on
+  # Use the original encoded path. Apache carries over the query string.
+  RewriteCond %{THE_REQUEST} "\s(/[^?\s#]*)[?\s]"
+  RewriteRule ^ https://online.hong-sen.com%1 [R=301,L,NE]
+
+  # Send old product IDs and direct requests for their saved HTML to the current pages.
+  RewriteRule ^products/P001(?:/index\.html|/?)$ /products/custom-curtains/ [R=301,L]
+  RewriteRule ^products/P002(?:/index\.html|/?)$ /products/seamless-sheer-curtains/ [R=301,L]
+  RewriteRule ^products/P003(?:/index\.html|/?)$ /products/s-fold-curtains/ [R=301,L]
+  RewriteRule ^products/P004(?:/index\.html|/?)$ /products/roman-shades/ [R=301,L]
+  RewriteRule ^products/P005(?:/index\.html|/?)$ /products/roller-blinds/ [R=301,L]
+  RewriteRule ^products/P006(?:/index\.html|/?)$ /products/aluminum-blinds/ [R=301,L]
+  RewriteRule ^products/P007(?:/index\.html|/?)$ /products/wooden-blinds/ [R=301,L]
+  RewriteRule ^products/P008(?:/index\.html|/?)$ /products/bamboo-blinds/ [R=301,L]
+  RewriteRule ^products/P009(?:/index\.html|/?)$ /products/honeycomb-blinds/ [R=301,L]
+  RewriteRule ^products/P010(?:/index\.html|/?)$ /products/zebra-blinds/ [R=301,L]
+  RewriteRule ^products/P011(?:/index\.html|/?)$ /products/soft-sheer-blinds/ [R=301,L]
+  RewriteRule ^products/P012(?:/index\.html|/?)$ /products/hospital-curtains/ [R=301,L]
+  RewriteRule ^products/P013(?:/index\.html|/?)$ /products/vertical-blinds/ [R=301,L]
+</IfModule>
+
+# Compress exported text files while leaving PHP responses outside this filter.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    <FilesMatch "\.(?:html?|css|m?js|json|xml|txt|svg)$">
+      AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/xml application/xml text/plain image/svg+xml
+    </FilesMatch>
+  </IfModule>
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:html?|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(?:avif|gif|ico|jpe?g|png|svg|webp|woff2?)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # Fingerprinted Next.js chunks keep their URLs for the lifetime of their content.
+  <If "%{REQUEST_URI} =~ m#^/_next/static/chunks/(?:turbopack-)?[0-9a-z_-]{13}\.(?:css|js)$#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
 </IfModule>

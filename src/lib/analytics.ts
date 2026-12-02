@@ -8,7 +8,7 @@ type AnalyticsWindow = Window & {
 };
 
 type ContactEvent = 'line_click' | 'phone_click';
-type LinkLocation = 'header' | 'float' | 'inline';
+type LinkLocation = 'header' | 'float' | 'inline' | 'mobile_bar';
 
 export function initializeAnalytics() {
   const browser = window as AnalyticsWindow;
@@ -76,6 +76,13 @@ export function trackContactLink(event: MouseEvent) {
   const name = contactEvent(href);
   if (!name) return;
 
+  const fromMobileBar = path.some(
+    target => target instanceof Element && target.getAttribute('data-contact-location') === 'mobile_bar',
+  );
+  if (fromMobileBar) {
+    trackEvent(name, { link_location: 'mobile_bar' });
+    return;
+  }
   // The event path retains the header even when a menu closes during the click.
   const location = path.some(target => target instanceof Element && target.classList.contains('floating-line-wrapper'))
     ? 'float'

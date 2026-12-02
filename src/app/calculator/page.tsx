@@ -1,3 +1,4 @@
+import MobileContactBar from '@/components/MobileContactBar';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CalculatorCatalogProvider, CalculatorForm, CalculatorProductMenu, CalculatorProductsList } from './CalculatorClient';
@@ -260,6 +261,7 @@ export default function CalculatorPage() {
           `,
         }}
       />
+      <MobileContactBar />
     </CalculatorCatalogProvider>
   );
 }

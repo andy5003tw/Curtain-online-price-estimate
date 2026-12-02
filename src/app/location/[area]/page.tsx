@@ -1,3 +1,4 @@
+import MobileContactBar from '@/components/MobileContactBar';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -690,6 +691,7 @@ export default async function LocationPage({ params }: { params: Promise<{ area:
           </div>
         </div>
       </section>
+      {(pageData.id === 'sanchong' || pageData.id === 'xinzhuang') && <MobileContactBar areaId={pageData.id} />}
     </>
   );
 }

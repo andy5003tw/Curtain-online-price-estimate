@@ -32,3 +32,26 @@ ErrorDocument 404 /404.html
   RewriteRule ^products/P012(?:/index\.html|/?)$ /products/hospital-curtains/ [R=301,L]
   RewriteRule ^products/P013(?:/index\.html|/?)$ /products/vertical-blinds/ [R=301,L]
 </IfModule>
+
+# Compress exported text files while leaving PHP responses outside this filter.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    <FilesMatch "\.(?:html?|css|m?js|json|xml|txt|svg)$">
+      AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/xml application/xml text/plain image/svg+xml
+    </FilesMatch>
+  </IfModule>
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:html?|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(?:avif|gif|ico|jpe?g|png|svg|webp|woff2?)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # Fingerprinted Next.js chunks keep their URLs for the lifetime of their content.
+  <If "%{REQUEST_URI} =~ m#^/_next/static/chunks/(?:turbopack-)?[0-9a-z_-]{13}\.(?:css|js)$#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+</IfModule>

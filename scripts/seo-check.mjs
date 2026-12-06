@@ -88,12 +88,14 @@ function getTagTexts(html, tagName) {
   return [...html.matchAll(pattern)].map(match => normalizeText(match[1] || ''));
 }
 
+function getRenderedMarkup(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+}
+
 function getVisibleText(html) {
-  return normalizeText(
-    html
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-  );
+  return normalizeText(getRenderedMarkup(html));
 }
 
 function collectSchemaNodes(value, nodes = []) {
@@ -322,6 +324,127 @@ function checkLocationHubContract(geoRoutes) {
   }
 }
 
+function getArticles(html, className) {
+  return [...html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi)]
+    .filter(([, attributes]) => !className || attributes.match(/\sclass="([^"]*)"/)?.[1].split(/\s+/).includes(className));
+}
+
+function getLinkUrls(html, route) {
+  const links = [];
+  for (const [, href] of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)) {
+    try {
+      links.push(new URL(decodeHtml(href), `${SITE_URL}${route}`));
+    } catch {
+      fail(`Invalid link on ${route}: ${href}`);
+    }
+  }
+  return links;
+}
+
+function checkItemListParity(page, cards) {
+  const lists = page.schemaNodes.filter(node => node['@type'] === 'ItemList');
+  const list = lists[0];
+  const items = list?.itemListElement;
+  if (lists.length !== 1 || !Array.isArray(items)) {
+    fail(`Expected one ItemList on ${page.route}`);
+    return;
+  }
+  if (!cards.length || items.length !== cards.length
+    || (Object.hasOwn(list, 'numberOfItems') && list.numberOfItems !== cards.length)) {
+    fail(`ItemList on ${page.route} has ${items.length} entries for ${cards.length} rendered cards`);
+  }
+  for (const [index, card] of cards.entries()) {
+    const item = items[index];
+    if (!card.name || item?.['@type'] !== 'ListItem' || item.position !== index + 1
+      || normalizeText(String(item.name ?? '')) !== card.name || (card.url && item.url !== card.url)) {
+      fail(`ItemList entry ${index + 1} does not match the rendered card on ${page.route}: ${card.name || '(missing heading)'}`);
+    }
+  }
+}
+
+function countRenderedIds(html, id) {
+  const pattern = new RegExp(`<[a-z][^<>]*\\sid="${escapeRegex(id)}"(?=[\\s>])`, 'gi');
+  return [...html.matchAll(pattern)].length;
+}
+
+function checkCatalogAndCaseContracts() {
+  const casesPage = auditedPages.get('/cases/');
+  const catalog = auditedPages.get('/products/');
+  if (!casesPage || !catalog) return;
+
+  const casesHtml = getRenderedMarkup(casesPage.html);
+  const catalogHtml = getRenderedMarkup(catalog.html);
+  const galleryCards = getArticles(casesHtml, 'case-card');
+  checkItemListParity(casesPage, galleryCards.map(([, , body]) => ({ name: getTagTexts(body, 'h3')[0] })));
+
+  const catalogCards = getArticles(catalogHtml, 'product-card');
+  checkItemListParity(catalog, catalogCards.map(([, attributes, body]) => {
+    const id = attributes.match(/\sid="([^"]+)"/)?.[1];
+    const productRoute = legacyMap[id];
+    const url = `${SITE_URL}${productRoute}`;
+    if (!productRoute || !getLinkUrls(body, catalog.route).some(link => link.href === url)) {
+      fail(`Catalog card ${id || '(missing ID)'} must link to its canonical product page`);
+    }
+    return { name: getTagTexts(body, 'h3')[0], url };
+  }));
+
+  const comparison = catalogHtml.match(/<section\b[^>]*\sid="compare-by-space"[^>]*>([\s\S]*?)<\/section>/i)?.[1] || '';
+  const scenarios = getArticles(comparison);
+  if (scenarios.length !== 5) fail(`Expected five rendered comparison scenarios on ${catalog.route}; found ${scenarios.length}`);
+
+  // These public fragments are destinations of the comparison links.
+  const features = {
+    'sanchong-s-fold': 'P003',
+    'banqiao-roller': 'P005',
+    'zhonghe-aluminum': 'P006',
+  };
+  const linkedFeatures = new Set();
+  for (const [, , body] of scenarios) {
+    const links = getLinkUrls(body, catalog.route);
+    const name = getTagTexts(body, 'h3')[0] || '(missing heading)';
+    const candidateIds = Object.entries(legacyMap)
+      .filter(([, productRoute]) => links.some(link => link.href === `${SITE_URL}${productRoute}`))
+      .map(([productId]) => productId);
+    const estimateIds = links.filter(link => link.origin === SITE_URL && link.pathname === '/calculator/')
+      .map(link => link.searchParams.get('product'));
+    if (candidateIds.length !== 2 || estimateIds.length !== 2 || candidateIds.some(id => !estimateIds.includes(id))) {
+      fail(`Comparison scenario must link to two products and their estimates on ${catalog.route}: ${name}`);
+    }
+
+    const caseLinks = links.filter(link => link.origin === SITE_URL && link.pathname === casesPage.route);
+    const id = caseLinks[0]?.hash.slice(1);
+    if (caseLinks.length !== 1 || !Object.hasOwn(features, id)) {
+      fail(`Comparison scenario must link to a featured case on ${catalog.route}: ${name}`);
+      continue;
+    }
+    linkedFeatures.add(id);
+    if (!candidateIds.includes(features[id])) {
+      fail(`Comparison scenario linked to #${id} must include the featured curtain among its candidates`);
+    }
+  }
+  const caseArticles = getArticles(casesHtml);
+  for (const [id, productId] of Object.entries(features)) {
+    const feature = caseArticles.find(([, attributes]) => attributes.match(/\sid="([^"]+)"/)?.[1] === id);
+    if (!linkedFeatures.has(id) || countRenderedIds(casesHtml, id) !== 1 || !getTagTexts(feature?.[2] || '', 'h3')[0]) {
+      fail(`Expected a linked, unique feature article on ${casesPage.route}#${id}`);
+      continue;
+    }
+    const links = getLinkUrls(feature[2], casesPage.route);
+    if (!links.some(link => link.href === `${SITE_URL}${legacyMap[productId]}`)
+      || !links.some(link => link.origin === SITE_URL && link.pathname === '/calculator/' && link.searchParams.get('product') === productId)) {
+      fail(`Feature ${casesPage.route}#${id} must link to the same product detail and estimate`);
+    }
+  }
+
+  const guideRoute = '/blog/curtain-price-guide-2026/';
+  const estimateId = 'same-size-estimate';
+  const guideHtml = getRenderedMarkup(auditedPages.get(guideRoute)?.html || '');
+  if (!getLinkUrls(comparison, catalog.route).some(link => link.href === `${SITE_URL}${guideRoute}#${estimateId}`)
+    || countRenderedIds(guideHtml, estimateId) !== 1) {
+    fail(`Comparison must link to a unique ${guideRoute}#${estimateId} destination`);
+  }
+}
+
 function checkInternalLinksAndOrphans(sitemapRoutes) {
   const sitemapSet = new Set(sitemapRoutes);
   const inbound = new Map(sitemapRoutes.map(route => [route, new Set()]));
@@ -507,6 +630,7 @@ if (!fs.existsSync(outDir)) {
     '/',
     '/location/',
     '/products/',
+    '/cases/',
     '/products/custom-curtains/',
     '/location/taipei/',
     '/location/sanchong/',
@@ -532,6 +656,7 @@ if (!fs.existsSync(outDir)) {
   checkProductAreaFlow();
   checkUniqueTitlesAndH1s();
   checkSchemaContracts();
+  checkCatalogAndCaseContracts();
   checkInternalLinksAndOrphans(sitemapRoutes);
 }
 

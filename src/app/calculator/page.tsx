@@ -6,6 +6,8 @@ import { products } from '@/data/products';
 import { calculatorFaq } from '@/data/calculatorFaq';
 import { buildCalculatorUrl, COMPANY_NAME } from '@/lib/seo';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
+import EditorialThumbnail from '@/components/EditorialThumbnail';
+import { editorialPhotos } from '@/data/editorialPhotos';
 import {
   Calculator,
   CircleDollarSign,
@@ -112,7 +114,10 @@ export default function CalculatorPage() {
         <div className="section-container editorial-guide__inner">
           <div className="editorial-guide__copy">
             <h2 id="calculator-guide-heading">窗簾價格試算與窗簾線上估價</h2>
-            <p>宏森窗簾（{COMPANY_NAME}）提供線上試算：先選擇窗簾品項、輸入寬高，比較材料與基本安裝費，再聯繫安排丈量，確認窗型、配件與正式報價。</p>
+            <div className="editorial-illustrated">
+              <EditorialThumbnail {...editorialPhotos.price} />
+              <p>宏森窗簾（{COMPANY_NAME}）提供線上試算：先選擇窗簾品項、輸入寬高，比較材料與基本安裝費，再聯繫安排丈量，確認窗型、配件與正式報價。</p>
+            </div>
           </div>
           <nav className="editorial-guide__links" aria-label="線上估價快速入口">
             <a href="#calculator-form">立即開始試算</a>
@@ -165,6 +170,9 @@ export default function CalculatorPage() {
         <div className="section-container" style={{ maxWidth: '900px' }}>
           <div className="section-heading">
             <h2 id="estimate-preparation-heading">窗簾估價前，要準備哪些資訊？</h2>
+          </div>
+          <div className="editorial-illustrated calculator-preparation-intro">
+            <EditorialThumbnail {...editorialPhotos.measuring} />
             <p data-ai-answer="true">先準備窗戶數量與概略寬高、想比較的款式、安裝區域及需求；有現場照片或特殊條件也可以一併提供。自量尺寸供初估，正式報價仍須依現場丈量及施工條件確認。</p>
           </div>
           <ul className="calculator-basics-list" style={{ listStyle: 'none', padding: 0, margin: 0 }}>

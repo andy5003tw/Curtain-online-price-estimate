@@ -25,6 +25,13 @@
 
 本機 81 頁建置、SEO check、preflight、Owner 14/14、SOP 控制項回歸以及 AI 觀測腳本測試均通過。GitHub 工作分支為 `codex/seo-geo-v3-optimization`。[既有整合 PR](https://github.com/andy5003tw/Curtain-online-price-estimate/pull/1)
 
+## 補充計畫執行紀錄
+
+- **T1、T2**。GSC Web final 7 天 **11/23–11/29**、28 天 **11/02–11/29**，已匯入並與 Excel 對帳。產品摘要基準保存 29 天逐日資料；截至 11/29，11/27 改版後的 8 天窗有 **2/8** 天，14 天窗有 **2/14** 天。
+- **T3、T4**。台北 **20:25:29** 的估價頁 `page_view` 回 HTTP 204 且在 GA4 DebugView 出現。T3 的三個自訂事件於 **22:49:55** 獨立發布，正式收件詳見下節。T4 的 44 頁標題已在本機移除重複品牌尾綴，發布依各頁觀察窗與佇列判定。
+- **T5、T6、T7**。16:52 的摘要發布已逐頁登記，20 頁分類為 `main_content_unchanged`。羅馬簾、直立簾仍冷卻至 **12/04**。部落格標籤網址及估價頁轉址複查通過。新增六個已核對的搜尋詞變體，Owner **14/14、93 詞**通過。最新本機佇列 `seo-geo-3fd6d682f63ac6e0` 驗證為 `current`、`observation_only`、0 Round。
+- **T8、T9**。六頁草案完成，依 final 與冷卻結果進入後續審查。手機效能候選已在隔離工作樹完成 12 次 Lighthouse 量測；P001 LCP 中位數 **8.11 → 6.39 秒**，為本機結果，候選待固定窗判讀。
+
 ## T3 GA4 正式發布
 
 - 以 `8927cc3` 與四個 T3 來源檔獨立匯出。浮動 LINE 選單會停止點擊冒泡，因此在捕獲階段記錄點擊。隔離瀏覽器驗收浮動 LINE、電話及成功試算各觸發一次。Build、SEO check、preflight、Owner 14/14 均通過。

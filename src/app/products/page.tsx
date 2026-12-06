@@ -9,16 +9,18 @@ import {
   MapPin,
   Moon,
   Ruler,
-  Search,
   SlidersHorizontal,
   SunMedium,
   TreePine,
 } from 'lucide-react';
 import ProductScrollMenu from '@/components/ProductScrollMenu';
+import EditorialThumbnail from '@/components/EditorialThumbnail';
+import { editorialPhotos } from '@/data/editorialPhotos';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
 import { products } from '@/data/products';
 import { withBasePath } from '@/lib/base-path';
 import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, productPath } from '@/lib/seo';
+import styles from './products.module.css';
 
 const PRODUCTS_TITLE = '窗簾款式比較｜布簾、捲簾、百葉與調光簾適用情境';
 const PRODUCTS_DESCRIPTION =
@@ -28,24 +30,24 @@ type ProductItem = (typeof products)[number];
 
 const faqItems = [
   {
-    q: '窗簾產品總覽和窗簾款式比較要先看什麼？',
-    a: '若還沒有鎖定款式，先看窗簾產品總覽會更有效率。你可以把布簾、捲簾、百葉窗、風琴簾與調光簾放在同一頁比較，再挑 2 到 3 個品項進入產品頁或價格試算。',
-    icon: LayoutGrid,
-  },
-  {
     q: '窗簾款式比較時，先比哪三個條件最實用？',
-    a: '先比空間用途、採光隱私與清潔難度最實用。客廳主窗常從訂製布簾與無縫紗簾開始，小窗或租屋可先看捲簾，浴室廚房適合鋁百葉，西曬房間可比較風琴簾。',
+    a: '先比空間用途、採光與隱私、日常清潔。從適合的空間挑出兩款，再到產品頁確認布料、窗型與安裝條件。',
     icon: SlidersHorizontal,
   },
   {
-    q: '產品總覽看完後，怎麼最快接到窗簾價格試算？',
-    a: '先在窗簾款式比較中選出 1 到 2 種候選方案，再用同一組寬高尺寸做窗簾價格試算。這樣能直接比較訂製窗簾、捲簾、風琴簾或百葉窗的預算差異。',
+    q: '選好兩款窗簾後，怎麼比較預算？',
+    a: '用同一扇窗的寬、高分別試算兩款，逐項核對材料、軌道或五金與基本安裝費。正式報價依選材、現場丈量與施工條件確認。',
     icon: Calculator,
   },
   {
-    q: '已選好窗簾款式，下一步怎麼確認規格與預算？',
-    a: '進入該產品頁確認材質、控光、適用空間與安裝條件，再用同一組尺寸試算預算；正式規格與報價仍需丈量確認。',
-    icon: Search,
+    q: '布簾和捲簾可以直接比單價嗎？',
+    a: '布簾會依抓褶用布量、車工與軌道長度計算，捲簾材料費則按窗面才數計算，並設有起計才數。用相同寬高比較兩款的單窗初估，再核對基本安裝、車資與現場施工費用。',
+    icon: CircleDollarSign,
+    links: [
+      { href: buildCalculatorUrl('P001'), label: '試算一般布簾' },
+      { href: buildCalculatorUrl('P005'), label: '試算捲簾' },
+      { href: '/blog/curtain-price-guide-2026/#same-size-estimate', label: '看布簾與蛇形簾的同尺寸算例' },
+    ],
   },
   {
     q: '遮光窗簾需求，產品總覽後要先看哪一頁？',
@@ -70,9 +72,51 @@ const microTags: Record<string, string[]> = {
   P013: ['大片窗面', '商空隔間', '直立開闔'],
 };
 
-const softProducts = ['P001', 'P002', 'P003', 'P004', 'P011'];
-const hardProducts = ['P005', 'P006', 'P007', 'P010'];
-const functionProducts = ['P009', 'P012', 'P013', 'P008'];
+const softProducts = getProductsByIds(['P001', 'P002', 'P003', 'P004', 'P011']);
+const hardProducts = getProductsByIds(['P005', 'P006', 'P007', 'P010']);
+const functionProducts = getProductsByIds(['P009', 'P012', 'P013', 'P008']);
+
+const sFoldPhoto = { href: '/cases/#sanchong-s-fold', label: '三重蛇形簾實景' };
+const rollerPhoto = { href: '/cases/#banqiao-roller', label: '板橋捲簾實景' };
+const aluminumPhoto = { href: '/cases/#zhonghe-aluminum', label: '中和鋁百葉實景' };
+
+const spaceComparisons = [
+  {
+    title: '客廳落地窗',
+    tradeoff: '一般窗簾可依採光挑布料與抓褶做法。想要整齊的 S 型垂墜，可選蛇形窗簾，並確認專用軌道與布料收合空間。',
+    products: getProductsByIds(['P001', 'P003']),
+    photo: sFoldPhoto,
+    thumbnail: editorialPhotos.sFoldCase,
+  },
+  {
+    title: '臥室遮光',
+    tradeoff: '一般窗簾可用遮光布蓋過窗框邊緣。捲簾收起來較省空間，選遮光布樣時仍要確認兩側與上緣的漏光縫隙。',
+    products: getProductsByIds(['P001', 'P005']),
+    photo: rollerPhoto,
+    thumbnail: editorialPhotos.bedroom,
+  },
+  {
+    title: '西曬窗面',
+    tradeoff: '捲簾可依眩光與採光需求選布樣。風琴簾以蜂巢結構形成空氣層，比隔熱時要一併看布料、蜂巢層數、玻璃與安裝縫隙。',
+    products: getProductsByIds(['P005', 'P009']),
+    photo: rollerPhoto,
+    thumbnail: editorialPhotos.honeycomb,
+  },
+  {
+    title: '廚房與浴室',
+    tradeoff: '鋁百葉可調葉片角度，清潔時可逐片擦拭。捲簾放在潮濕空間前，先確認布料與五金規格，並避開直接淋水的位置。',
+    products: getProductsByIds(['P005', 'P006']),
+    photo: aluminumPhoto,
+    thumbnail: editorialPhotos.kitchen,
+  },
+  {
+    title: '租屋與小窗',
+    tradeoff: '捲簾整片向上收起，羅馬簾收合時會疊出布料層次。先看窗把手與收合空間，租屋也要先和房東確認固定方式。',
+    products: getProductsByIds(['P004', 'P005']),
+    photo: rollerPhoto,
+    thumbnail: editorialPhotos.roman,
+  },
+];
 
 const quickLinks = [
   { href: '/calculator/', label: '窗簾款式比較後，帶尺寸做線上估價', icon: Calculator },
@@ -112,7 +156,7 @@ const productListSchema = {
   '@type': 'ItemList',
   name: '宏森窗簾產品總覽與窗簾款式比較',
   url: absoluteUrl('/products/'),
-  itemListElement: products.map((product, index) => ({
+  itemListElement: [...softProducts, ...hardProducts, ...functionProducts].map((product, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     url: absoluteUrl(productPath(product)),
@@ -169,15 +213,60 @@ export default function ProductsPage() {
         desktopImage="/nav-hero/products-desktop.webp"
         mobileImage="/nav-hero/products-mobile.webp"
         imageAlt="現代居家窗邊呈現紗簾與布簾材質層次的情境"
-        primaryAction={{ href: '#product-categories', label: '依空間比較款式' }}
+        primaryAction={{ href: '#compare-by-space', label: '依空間比較款式', nativeAnchor: true }}
         secondaryAction={{ href: '/calculator/', label: '帶尺寸線上估價' }}
       />
+
+      <section id="compare-by-space" className={`section-anchor ${styles.comparison}`} aria-labelledby="compare-by-space-heading">
+        <div className="section-container">
+          <div className="section-heading">
+            <h2 id="compare-by-space-heading">依空間比較窗簾款式</h2>
+            <p>找出最接近的空間，看看兩款窗簾在遮光、清潔與安裝上的取捨，再用同一扇窗的寬高試算。</p>
+          </div>
+          <div className={styles.rows}>
+            {spaceComparisons.map(({ title, tradeoff, products, photo, thumbnail }) => (
+              <article className={styles.row} key={title}>
+                <div className={`editorial-illustrated ${styles.rowIntro}`}>
+                  <EditorialThumbnail {...thumbnail} />
+                  <div className={styles.rowCopy}>
+                    <h3>{title}</h3>
+                    <p>{tradeoff}</p>
+                    <Link href={photo.href} className={styles.textLink} prefetch={false}>{photo.label}</Link>
+                  </div>
+                </div>
+                <ul className={styles.candidates} aria-label={`${title}的兩款候選窗簾`}>
+                  {products.map(product => (
+                    <li key={product.id}>
+                      <Link href={productPath(product)}>{product.name}</Link>
+                      <Link href={buildCalculatorUrl(product.id)} aria-label={`試算${product.name}`}>試算</Link>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <aside className={styles.sameSize} aria-labelledby="same-size-heading">
+            <h3 id="same-size-heading">150 × 150 公分，同一扇窗怎麼比？</h3>
+            <div className="editorial-illustrated">
+              <EditorialThumbnail {...editorialPhotos.measuring} />
+              <div>
+                <p>在估價工具選「小窗範例」帶入寬、高各 150 公分，分別試算一般窗簾與蛇形窗簾的材料與基本安裝費。正式報價依選材、現場丈量與施工條件確認。</p>
+                <div className={styles.sameSizeLinks}>
+                  <Link href="/blog/curtain-price-guide-2026/#same-size-estimate" className={styles.textLink}>看價格指南的同尺寸比較</Link>
+                  {getProductsByIds(['P001', 'P003']).map(product => (
+                    <Link key={product.id} href={buildCalculatorUrl(product.id)} className={styles.textLink}>試算{product.name}</Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
 
       <section className="editorial-guide products-guide" aria-labelledby="products-guide-heading">
         <div className="section-container products-guide__inner">
           <div className="editorial-guide__copy products-guide__copy">
-            <h2 id="products-guide-heading">窗簾款式比較：先縮小候選，再進單一產品頁估價</h2>
-            <p>先從布簾、捲簾、百葉與功能型產品挑出 2 到 3 種候選款式；已鎖定品項時，再確認材質與安裝條件。</p>
+            <h2 id="products-guide-heading">窗簾款式比較的延伸資源</h2>
             <p>
               需要雙北到府丈量與配置建議？回首頁了解
               <Link href="/" style={{ color: 'var(--amber-700)', textDecoration: 'underline', textUnderlineOffset: '0.2em' }}>
@@ -216,19 +305,19 @@ export default function ProductsPage() {
             tag="Soft Treatments"
             title="布簾與柔性窗簾"
             description="適合重視垂墜感、布料層次與空間風格的住家情境，可先從客廳、臥室與書房常見配置開始比較。"
-            products={getProductsByIds(softProducts)}
+            products={softProducts}
           />
           <CategorySection
             tag="Hard Treatments"
             title="百葉與硬式控光產品"
             description="適合需要百葉窗價格試算、防潮、好清潔、葉片調光或木質感空間的案件，常見於廚房、浴室、書房與辦公空間。"
-            products={getProductsByIds(hardProducts)}
+            products={hardProducts}
           />
           <CategorySection
             tag="Functional"
             title="隔熱、商空與特殊功能產品"
             description="如果你在意風琴簾價格、西曬降溫、醫療空間或大面窗隔間，可先從功能型產品比較，再安排估價與丈量。"
-            products={getProductsByIds(functionProducts)}
+            products={functionProducts}
             compact
           />
         </div>
@@ -250,6 +339,11 @@ export default function ProductsPage() {
                 <div className="products-faq__content">
                   <h3>{item.q}</h3>
                   <p>{item.a}</p>
+                  {item.links && (
+                    <div className={styles.sameSizeLinks}>
+                      {item.links.map(link => <Link key={link.href} href={link.href} className={styles.textLink}>{link.label}</Link>)}
+                    </div>
+                  )}
                 </div>
               </article>
             );

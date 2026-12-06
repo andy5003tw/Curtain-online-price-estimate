@@ -1,0 +1,125 @@
+.comparison {
+  padding: clamp(2.5rem, 6vw, 5rem) 0;
+  background: var(--stone-50);
+  border-bottom: 1px solid var(--stone-200);
+}
+
+.rows,
+.sameSize {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.rows {
+  overflow: hidden;
+  border: 1px solid var(--stone-200);
+  border-radius: 1rem;
+  background: white;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+}
+
+.rowIntro {
+  --editorial-thumbnail-width: clamp(7rem, 13vw, 10.5rem);
+  align-items: center;
+}
+
+.row + .row {
+  border-top: 1px solid var(--stone-200);
+}
+
+.rowCopy h3,
+.sameSize h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.rowCopy p,
+.sameSize p {
+  color: var(--stone-700);
+  line-height: 1.7;
+}
+
+.textLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--amber-800);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.textLink:hover {
+  color: var(--stone-900);
+}
+
+.candidates {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.candidates li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--stone-200);
+  border-radius: 0.65rem;
+  background: var(--stone-50);
+}
+
+.candidates a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.candidates a + a {
+  padding-inline: 1rem;
+  background: #fffbeb;
+  color: var(--amber-800);
+}
+
+.candidates a:hover {
+  background: #fef3c7;
+}
+
+.comparison a:focus-visible {
+  outline: 2px solid var(--amber-800);
+  outline-offset: 2px;
+}
+
+.sameSize {
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--stone-200);
+  border-radius: 1rem;
+  background: var(--stone-100);
+}
+
+.sameSizeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+
+@media (max-width: 780px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+}

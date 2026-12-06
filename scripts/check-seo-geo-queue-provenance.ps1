@@ -363,9 +363,21 @@ if ($provenance -and $provenance.PSObject.Properties.Name -contains 'manual_depl
     $reasons += 'manual_deployment_evidence_binding_invalid'
   } else {
     try {
-      $manualJson = (& node $reader --weekly-root $runtimeFull | Out-String)
-      if ($LASTEXITCODE -ne 0) { $reasons += 'manual_deployment_evidence_rejected' }
-      elseif ((Get-Sha256Text -Text $manualJson) -ne $expectedManualFingerprint) { $reasons += 'manual_deployment_evidence_fingerprint_mismatch' }
+      # Node writes UTF-8 even when the launcher inherits a legacy Windows code page.
+      $startInfo = [Diagnostics.ProcessStartInfo]::new('node')
+      $startInfo.UseShellExecute = $false
+      $startInfo.CreateNoWindow = $true
+      $startInfo.RedirectStandardOutput = $true
+      $startInfo.StandardOutputEncoding = [Text.Encoding]::UTF8
+      foreach ($argument in @($reader, '--weekly-root', $runtimeFull)) { $startInfo.ArgumentList.Add($argument) }
+      $process = [Diagnostics.Process]::Start($startInfo)
+      try {
+        # The queue generator hashes Out-String text with platform line endings.
+        $manualJson = $process.StandardOutput.ReadToEnd().ReplaceLineEndings([Environment]::NewLine)
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { $reasons += 'manual_deployment_evidence_rejected' }
+        elseif ((Get-Sha256Text -Text $manualJson) -ne $expectedManualFingerprint) { $reasons += 'manual_deployment_evidence_fingerprint_mismatch' }
+      } finally { $process.Dispose() }
     } catch { $reasons += 'manual_deployment_evidence_unavailable' }
   }
 }

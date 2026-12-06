@@ -70,7 +70,9 @@ foreach ($marker in @('function fetchLatestGscReports', 'fetch-gsc-latest.ps1', 
   Assert-True ($hta.Contains($marker)) "Missing GSC API fetch UI marker: $marker"
 }
 $primaryActions = [regex]::Match($hta, '(?s)<div class="seo-geo-actions">\s*<button id="btnSeoGeoNextSmart".*?</div>').Value
-Assert-True (([regex]::Matches($primaryActions, '<button\b')).Count -eq 2) 'Primary SEO/GEO panel must contain exactly the next-step and report buttons.'
+$buttonIds = [regex]::Matches($primaryActions, '<button id="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
+Assert-True (($buttonIds -join ',') -ceq 'btnSeoGeoNextSmart,btnRunSeoGeoActionPlan,btnOpenSeoGeoActionPlan') 'Primary panel must contain the next step, stale-queue recovery and report buttons.'
+Assert-True ($primaryActions -match '<button id="btnRunSeoGeoActionPlan"[^>]*style="display:none"[^>]* disabled>') 'Recovery must start hidden and disabled until the queue is checked.'
 foreach ($marker in @('function executeCurrentSeoGeoNextStep', 'function invokeLifecycleNext', 'function getLifecycleNextInspection', 'function getSeoGeoUiProjection', 'function runSeoGeoAutoDeploy', 'AUTO_DEPLOY', 'invoke-seo-geo-lifecycle-next.ps1', 'invoke-seo-geo-autodeploy.ps1', '執行目前下一步', '查看目前 SEO/GEO 優化報表', '正式上傳網站（FTP 部署）')) {
   Assert-True ($hta.Contains($marker)) "Missing smart SEO/GEO UI marker: $marker"
 }
@@ -106,6 +108,15 @@ Assert-True ([int]$uiProjection.schema_version -eq 1 -and $null -ne $uiProjectio
 Assert-True ([string]$uiProjection.state -eq [string]$state.status) 'UI projection state does not match authoritative queue state.'
 Assert-True ($null -ne $uiProjection.panels.queue.receipt_gate -and $uiProjection.panels.queue.receipt_gate.passed -is [bool] -and -not [string]::IsNullOrWhiteSpace([string]$uiProjection.panels.queue.receipt_gate.reason)) 'UI projection is missing the shared Round receipt gate contract.'
 $uiQueue = $uiProjection.panels.queue
+$previousEncoding = [Console]::OutputEncoding
+try {
+  [Console]::OutputEncoding = [Text.Encoding]::GetEncoding(950)
+  $legacyUi = (& $uiProjectionWriter -RuntimeRoot $weeklyRoot) | ConvertFrom-Json
+  Assert-True ($legacyUi.consistent -eq $uiProjection.consistent -and $legacyUi.state -ceq $uiProjection.state -and
+    (@($legacyUi.panels.data_trust.reasons) -join ',') -ceq (@($uiProjection.panels.data_trust.reasons) -join ',')) 'CP950 changed the UI queue verification result.'
+} finally {
+  [Console]::OutputEncoding = $previousEncoding
+}
 Assert-True ($null -ne $uiQueue.state_snapshot -and $null -ne $uiQueue.queue_snapshot -and [string]$uiQueue.state_snapshot.queue_id -eq [string]$state.queue_id -and [string]$uiQueue.state_snapshot.cycle_key -eq [string]$state.cycle_key) 'UI projection is missing the bound queue panel snapshot.'
 foreach ($field in @('is_observation','is_local_validated','is_awaiting_implemented','is_copied_pending')) {
   Assert-True ($uiQueue.$field -is [bool]) "UI projection queue flag is not boolean: $field"

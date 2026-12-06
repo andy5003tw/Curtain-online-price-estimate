@@ -1,6 +1,13 @@
 import { serviceFeePolicy } from './serviceFees';
 import { COMPANY_NAME } from '@/lib/seo';
 
+export const multiWindowEstimate = {
+  windowCosts: '兩扇相鄰窗各自安裝時，請逐扇輸入寬高，分別記下各窗的材料費與基本安裝費。',
+  projectMinimum: '兩扇窗一起施工時，先合計施工費。整筆工程最低總施工費為 NT$1,300，同一案只套用一次，材料費另計。',
+  travel: `線上試算金額不隨地區變動，也未含車資。${serviceFeePolicy}`,
+  formalQuote: '正式報價依現場丈量、窗型、配件與施工條件確認。',
+} as const;
+
 export const calculatorFaq = [
   {
     q: '宏森窗簾線上估價怎麼做？',
@@ -27,7 +34,7 @@ export const calculatorFaq = [
     a: '本頁用於同尺寸預算比較；若已鎖定捲簾、鋁百葉或實木百葉，應先到對應產品頁確認材質與安裝條件，再回本工具輸入尺寸估價。',
   },
   {
-    q: '估價結果會包含安裝費嗎？',
-    a: `系統依目前品項規則估算材料費與基本安裝費，線上試算金額不隨地區變動，也未含車資。${serviceFeePolicy}特殊窗型、配件與施工條件仍需在丈量後確認。`,
+    q: '兩扇相鄰窗分開裝，基本安裝、整案最低施工費與車資怎麼算？',
+    a: `${multiWindowEstimate.windowCosts}${multiWindowEstimate.projectMinimum}${multiWindowEstimate.travel}${multiWindowEstimate.formalQuote}`,
   },
 ] as const;

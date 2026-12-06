@@ -843,10 +843,13 @@
       var period = analysis.period || {};
       var impressions = analysis.impressions || {};
       var countries = analysis.countries || {};
+      var traffic = "曝光：" + (impressions.total || 0) + "，日均：" + (impressions.average_per_day == null ? "n/a" : impressions.average_per_day);
+      if (typeof analysis.clicks === "number") { traffic += "，點擊：" + analysis.clicks; }
+      if (typeof analysis.ctr === "number") { traffic += "，CTR：" + analysis.ctr + "%"; }
       var lines = [
         "資料期間：" + (period.start_date || "n/a") + " ～ " + (period.end_date || "n/a"),
-        "曝光：" + (impressions.total || 0) + "，日均：" + (impressions.average_per_day || "n/a"),
-        "台灣：" + (countries.taiwan_impressions || 0) + "（" + (countries.taiwan_share || "n/a") + "%）"
+        traffic,
+        "台灣：" + (countries.taiwan_impressions || 0) + "（" + (countries.taiwan_share == null ? "n/a" : countries.taiwan_share) + "%）"
       ];
       if (topPage) { lines.push("熱門頁面：" + topPage.label + "（" + topPage.impressions + "）"); }
       return lines.join("\n");
@@ -2106,7 +2109,7 @@
       }
     }
 
-    function runFileDialogWithPowerShell(exeName, dialogTitle, dialogFilter) {
+    function runFileDialogWithPowerShell(exeName, dialogTitle, dialogFilter, initialDirectory) {
       var shell = new ActiveXObject("WScript.Shell");
       var ps =
         "$ErrorActionPreference='Stop';" +
@@ -2114,6 +2117,7 @@
         "$dlg=New-Object System.Windows.Forms.OpenFileDialog;" +
         "$dlg.Title='" + dialogTitle.replace(/'/g, "''") + "';" +
         "$dlg.Filter='" + String(dialogFilter || "GSC Performance ZIP (*.zip)|*.zip").replace(/'/g, "''") + "';" +
+        (initialDirectory ? "$dlg.InitialDirectory='" + initialDirectory.replace(/'/g, "''") + "';" : "") +
         "$dlg.Multiselect=$false;" +
         "if($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){Write-Output $dlg.FileName}";
 
@@ -2131,11 +2135,17 @@
       return cleaned;
     }
 
-    function pickInputFile(dialogTitle, dialogFilter) {
+    function pickInputFile(dialogTitle, dialogFilter, initialDirectory) {
       if (!commandExists("pwsh")) {
         throw new Error("找不到 pwsh（PowerShell 7）；不支援 fallback 到 Windows PowerShell 5.1。");
       }
-      return runFileDialogWithPowerShell("pwsh", dialogTitle, dialogFilter);
+      return runFileDialogWithPowerShell("pwsh", dialogTitle, dialogFilter, initialDirectory);
+    }
+
+    function pickGscInputFile(dialogTitle, dialogFilter) {
+      var fso = new ActiveXObject("Scripting.FileSystemObject");
+      var gscFolder = fso.BuildPath(fso.GetParentFolderName(getRootFolder()), "GSC");
+      return pickInputFile(dialogTitle, dialogFilter, fso.FolderExists(gscFolder) ? gscFolder : "");
     }
 
     function buildManifestSummary(manifest) {
@@ -2413,7 +2423,7 @@
 
     function uploadAndRunAuto() {
       try {
-        var file = pickInputFile("Select GSC Search Performance ZIP - 自動判斷 7天/28天");
+        var file = pickGscInputFile("Select GSC Search Performance ZIP - 自動判斷 7天/28天");
         if (!file) {
           setStatusSummary("已取消選檔。", "");
           return;
@@ -2836,7 +2846,7 @@
         var fso = new ActiveXObject("Scripting.FileSystemObject");
         var analyzer = root + "\\analyze-gsc-generative-ai.ps1";
         if (!fso.FileExists(analyzer)) { throw new Error("找不到 GSC 生成式 AI 分析程式：\n" + analyzer); }
-        var inputPath = pickInputFile("選取 GSC 生成式 AI 功能 Excel", "Excel Workbook (*.xlsx)|*.xlsx");
+        var inputPath = pickGscInputFile("選取 GSC 生成式 AI 功能 Excel", "Excel Workbook (*.xlsx)|*.xlsx");
         if (!inputPath) { setStatusSummary("已取消選取 GSC 生成式 AI Excel。", ""); return; }
         inputPath = String(inputPath).replace(/^\s+|\s+$/g, "");
         if (!fso.FileExists(inputPath)) { throw new Error("找不到 Excel 檔案：\n" + inputPath); }

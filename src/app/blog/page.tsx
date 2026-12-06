@@ -3,26 +3,27 @@ import Link from 'next/link';
 import { knowledgePosts, knowledgeCategories, knowledgeTags } from '@/data/knowledgePosts';
 import BlogListClient from './BlogListClient';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
+import EditorialThumbnail from '@/components/EditorialThumbnail';
 import { absoluteUrl, buildOgTwitterMeta, COMPANY_NAME } from '@/lib/seo';
-import { BookOpen, CircleDollarSign, Home, LayoutGrid, Ruler, Sparkles } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
-const BLOG_TITLE = '窗簾知識與挑選指南 | 宏森開發窗簾';
+const BLOG_TITLE = '窗簾知識與挑選指南';
 const BLOG_DESCRIPTION = '全台最完整的窗簾知識庫。包含13大類產品（捲簾、百葉、調光簾等）的挑選指南、材質分析、價格預算、尺寸測量與保養清洗。';
 
-const BLOG_CATEGORY_ICONS: Record<string, LucideIcon> = {
-  'buying-guides': Home,
-  'product-deep-dives': LayoutGrid,
-  budgeting: CircleDollarSign,
-  maintenance: Sparkles,
-  installation: Ruler,
-};
+const quickTopics = [
+  { id: 'buying-guide-for-different-spaces', label: '空間挑選指南' },
+  { id: 'material-and-style-deep-dive', label: '款式與材質解析' },
+  { id: 'curtain-price-guide-2026', label: '預算與價格分析' },
+  { id: 'curtain-cleaning-and-maintenance', label: '保養與清潔技巧' },
+].flatMap(topic => {
+  const post = knowledgePosts.find(post => post.id === topic.id);
+  return post ? [{ ...topic, coverImage: post.coverImage }] : [];
+});
 
 export const metadata: Metadata = {
   title: BLOG_TITLE,
   description: BLOG_DESCRIPTION,
   ...buildOgTwitterMeta({
-    title: BLOG_TITLE,
+    title: `${BLOG_TITLE} | ${COMPANY_NAME}`,
     description: BLOG_DESCRIPTION,
     path: '/blog/',
     image: '/blog/price-guide-cover.webp',
@@ -61,8 +62,7 @@ const breadcrumbSchema = {
 };
 
 export default function BlogPage() {
-  const articleSplitIndex = Math.ceil(knowledgePosts.length / 2);
-  const articleGroups = [knowledgePosts.slice(0, articleSplitIndex), knowledgePosts.slice(articleSplitIndex)];
+  const bySpacePath = '/blog/buying-guide-for-different-spaces/';
 
   return (
     <>
@@ -91,7 +91,7 @@ export default function BlogPage() {
         desktopImage="/nav-hero/blog-desktop.webp"
         mobileImage="/nav-hero/blog-mobile.webp"
         imageAlt="窗邊閱讀角與窗簾布樣的安靜居家情境"
-        primaryAction={{ href: '#blog-topic-start', label: '從空間開始挑選' }}
+        primaryAction={{ href: bySpacePath, label: '從空間開始挑選' }}
         secondaryAction={{ href: '/blog/curtain-price-guide-2026/', label: '查看價格指南' }}
       />
 
@@ -101,11 +101,13 @@ export default function BlogPage() {
             <h2 id="blog-guide-heading">窗簾選購指南：挑選、材質、價格與保養</h2>
             <p>從客廳、臥室到浴室的需求開始，再看款式、尺寸、價格與清潔保養，讓選擇更有方向。</p>
           </div>
-          <nav className="editorial-guide__links" aria-label="窗簾知識快速入口">
-            <a href="#blog-topic-start">空間挑選指南</a>
-            <a href="#blog-topic-start">款式與材質解析</a>
-            <Link href="/blog/curtain-price-guide-2026/">預算與價格分析</Link>
-            <a href="#blog-topic-start">保養與清潔技巧</a>
+          <nav className="editorial-guide__links blog-topic-links" aria-label="窗簾知識快速入口">
+            {quickTopics.map(topic => (
+              <Link key={topic.id} href={`/blog/${topic.id}/`}>
+                <EditorialThumbnail src={topic.coverImage} alt="" />
+                <span>{topic.label}</span>
+              </Link>
+            ))}
           </nav>
         </div>
       </section>
@@ -122,27 +124,27 @@ export default function BlogPage() {
         <div className="section-container">
           <div className="section-heading">
             <h2 id="all-articles-heading">所有窗簾知識文章</h2>
-            <p>此清單提供不依賴篩選器的文章入口，方便讀者與搜尋引擎完整瀏覽知識庫。</p>
           </div>
           <div className="blog-article-link-cards">
-            {articleGroups.map((group, index) => (
-              <section className="blog-article-link-card" key={index}>
-                <h3>{index === 0 ? '挑選與材質指南' : '價格、保養與安裝指南'}</h3>
-                <ul className="blog-article-link-list">
-                  {group.map(post => {
-                    const Icon = BLOG_CATEGORY_ICONS[post.category] ?? BookOpen;
-                    return (
+            {knowledgeCategories.map(category => {
+              const posts = knowledgePosts.filter(post => post.category === category.id);
+              if (!posts.length) return null;
+              return (
+                <section className="blog-article-link-card" key={category.id}>
+                  <h3>{category.name}</h3>
+                  <ul className="blog-article-link-list">
+                    {posts.map(post => (
                       <li key={post.id}>
                         <Link href={`/blog/${post.id}/`}>
-                          <Icon className="blog-article-link-icon" aria-hidden="true" size={18} strokeWidth={1.9} />
+                          <EditorialThumbnail src={post.coverImage} alt="" />
                           <span>{post.title}</span>
                         </Link>
                       </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
           </div>
         </div>
       </section>

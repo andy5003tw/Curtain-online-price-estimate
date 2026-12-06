@@ -756,6 +756,39 @@ img {
 
 .editorial-guide__links a:hover { border-color: var(--amber-400); color: var(--amber-800); }
 
+.editorial-illustrated {
+  display: grid;
+  grid-template-columns: var(--editorial-thumbnail-width, clamp(8rem, 17vw, 11.5rem)) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+}
+
+.editorial-thumbnail {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.7rem;
+  background: var(--stone-100);
+}
+
+.calculator-preparation-intro {
+  margin-bottom: 1.5rem;
+  color: var(--stone-700);
+  line-height: 1.75;
+}
+
+@media (max-width: 600px) {
+  .editorial-illustrated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorial-illustrated > .editorial-thumbnail {
+    max-width: 18rem;
+  }
+}
+
 /* 產品總覽：置中選款說明與雙欄快速連結卡 */
 .products-guide__inner {
   padding-top: 2.5rem;
@@ -1464,7 +1497,23 @@ img {
   color: var(--stone-400);
 }
 
-/* 知識文章總覽：兩張入口卡片與主題圖示 */
+/* 知識總覽的主題入口和文章目錄 */
+.blog-topic-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.blog-topic-links a {
+  gap: 0.6rem;
+}
+
+.blog-topic-links .editorial-thumbnail,
+.blog-article-link-list .editorial-thumbnail {
+  width: clamp(2.5rem, 8vw, 4rem);
+  flex: none;
+  border-radius: 0.35rem;
+}
+
 .blog-article-link-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1503,7 +1552,7 @@ img {
 
 .blog-article-link-list a {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.6rem;
   min-height: 3rem;
   padding: 0.65rem 0.75rem;
@@ -1525,15 +1574,15 @@ img {
   transform: translateY(-1px);
 }
 
-.blog-article-link-icon {
-  flex: 0 0 auto;
-  margin-top: 0.1rem;
-  color: var(--amber-600);
-}
-
 @media (max-width: 700px) {
   .blog-article-link-cards {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .blog-topic-links {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

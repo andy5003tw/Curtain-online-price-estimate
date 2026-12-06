@@ -11,15 +11,15 @@ const coreLastModified: Partial<Record<string, string>> = {
   '/': '2026-12-01',
   '/about/': '2026-11-05',
   '/location/': '2026-11-26',
-  '/products/': '2026-12-01',
-  '/calculator/': '2026-11-18',
-  '/cases/': '2026-09-25',
-  '/blog/': '2026-11-25',
+  '/products/': '2026-12-06',
+  '/calculator/': '2026-12-06',
+  '/cases/': '2026-12-06',
+  '/blog/': '2026-12-06',
 };
 
 const pillarLastModified: Partial<Record<string, string>> = {
   blackout: '2026-11-26',
-  'living-room': '2026-11-18',
+  'living-room': '2026-12-06',
 };
 
 // The 11/26 release updated the Service entities on all published area pages.

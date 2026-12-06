@@ -1,9 +1,14 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import EditorialThumbnail from '@/components/EditorialThumbnail';
+import { editorialPhotos } from '@/data/editorialPhotos';
 import { constructionCases } from '@/data/constructionCases';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, buildCalculatorUrl, productPath } from '@/lib/seo';
+import { products } from '@/data/products';
+import styles from './case-highlights.module.css';
 import { withBasePath } from '@/lib/base-path';
 import {
   Calculator,
@@ -73,7 +78,36 @@ const CASE_OWNER_GROUPS = [
   },
 ];
 
+const CASE_HIGHLIGHTS = [
+  {
+    id: 'sanchong-s-fold', title: '三重蛇形簾', productId: 'P003',
+    image: '/Construction Cases_img/LINE_ALBUM_20240813三重介壽路-蛇形簾_260414_1.webp',
+    width: 1476, height: 1108,
+    alt: '三重蛇形簾施工實景，深色布簾以均勻波浪摺垂至地面',
+    description: '留意簾布從上到下保留的波浪摺。規劃同款時，也要量窗邊有多少空間能收攏簾布。',
+  },
+  {
+    id: 'banqiao-roller', title: '板橋捲簾', productId: 'P005',
+    image: '/Construction Cases_img/LINE_ALBUM_20240429板橋中正路379巷-捲簾_260414_1.webp',
+    width: 1476, height: 1108,
+    alt: '板橋捲簾施工實景，淺色捲簾放下覆蓋矩形窗面',
+    description: '單幅簾布放下後，窗框兩側仍有細窄的光線。如果臥室在意側邊漏光，丈量時可一起討論覆蓋寬度。',
+  },
+  {
+    id: 'zhonghe-aluminum', title: '中和鋁百葉', productId: 'P006',
+    image: '/Construction Cases_img/LINE_ALBUM_中和建八路-鋁百葉_260414_2.webp',
+    width: 960, height: 1706,
+    alt: '中和鋁百葉施工實景，深色百葉安裝於高窗窗框內',
+    description: '深色百葉沿著高窗分幅，右側窗面仍透入日光。家裡若也有並排的窗戶，可先想哪些窗要分開調光。',
+  },
+];
+
 const CASE_FAQS = [
+  {
+    q: '看照片能判斷晚上從外面看不看得進來嗎？',
+    a: '照片只記錄拍攝當下的光線。晚上室內比室外亮時，人影可能更明顯。看樣時可把布樣放在亮燈的窗前，從較暗的一側看輪廓；百葉則要一起看葉片角度及窗邊縫隙。',
+    icon: Moon,
+  },
   {
     q: '看窗簾施工案例時，先比哪三件事最有效率？',
     a: '建議先比窗型、款式和採光需求，再看是否需要遮光、透光不透人或雙層搭配。這樣回到窗簾產品總覽或線上估價工具時，比價會更接近正式報價。',
@@ -337,7 +371,7 @@ export default function CasesPage() {
     '@type': 'ItemList',
     name: '宏森開發窗簾施工案例與客廳窗簾實景庫',
     url: absoluteUrl('/cases/'),
-    itemListElement: filteredCases.slice(0, 20).map((c, i) => ({
+    itemListElement: displayedCases.map((c, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name: c.title,
@@ -455,7 +489,7 @@ export default function CasesPage() {
         desktopImage="/nav-hero/cases-desktop.webp"
         mobileImage="/nav-hero/cases-mobile.webp"
         imageAlt="完成窗簾施工的明亮現代居家客廳"
-        primaryAction={{ href: '#cases-filter-section', label: '依空間篩選案例' }}
+        primaryAction={{ href: '#case-highlights-title', label: '看三款施工實景', nativeAnchor: true }}
         secondaryAction={{ href: '/calculator/', label: '看完案例去試算' }}
       />
 
@@ -464,9 +498,12 @@ export default function CasesPage() {
           <div className="editorial-guide-card" style={{ marginBottom: '2rem', background: 'white', border: '1px solid var(--stone-200)', borderRadius: '1rem', padding: '1.5rem' }}>
             <div className="cases-guide__intro">
               <h2>客廳窗簾實景、款式比較與估價流程</h2>
-              <p>
-                先用窗簾施工案例確認想比的窗型、採光需求與款式，再把同一組尺寸帶進價格試算工具。若你已經鎖定客廳窗簾實景中的布簾、遮光窗簾、捲簾或風琴簾，可直接切到窗簾產品總覽、對應產品頁與預算分配文章，讓估價與丈量流程接得更順。
-              </p>
+              <div className="editorial-illustrated">
+                <EditorialThumbnail {...editorialPhotos.trackInstall} />
+                <p>
+                  先用窗簾施工案例確認想比的窗型、採光需求與款式，再把同一組尺寸帶進價格試算工具。若你已經鎖定客廳窗簾實景中的布簾、遮光窗簾、捲簾或風琴簾，可直接切到窗簾產品總覽、對應產品頁與預算分配文章，讓估價與丈量流程接得更順。
+                </p>
+              </div>
             </div>
             <div className="cases-owner-link-cards">
               {CASE_OWNER_GROUPS.map(group => (
@@ -492,6 +529,38 @@ export default function CasesPage() {
             </div>
           </div>
           
+          <section className={styles.highlights} aria-labelledby="case-highlights-title">
+            <div className={styles.heading}>
+              <h2 id="case-highlights-title" className="section-anchor">三種窗簾施工實景</h2>
+              <a href="#cases-filter-section" className={styles.filterLink}>依地區或款式篩選全部案例</a>
+            </div>
+            <div className={styles.grid}>
+              {CASE_HIGHLIGHTS.map((feature) => {
+                const product = products.find((item) => item.id === feature.productId);
+                return (
+                  <article className={styles.card} id={feature.id} key={feature.id}>
+                    <Image
+                      src={withBasePath(feature.image)}
+                      alt={feature.alt}
+                      width={feature.width}
+                      height={feature.height}
+                      loading="lazy"
+                      className={styles.image}
+                    />
+                    <div className={styles.content}>
+                      <h3>{feature.title}</h3>
+                      <p>{feature.description}</p>
+                      <div className={styles.links}>
+                        {product && <Link href={productPath(product)}>查看{product.name}</Link>}
+                        <Link href={buildCalculatorUrl(feature.productId)}>用我的尺寸試算</Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
           {/* Filters */}
           <div className="filters-row section-anchor" id="cases-filter-section" style={{ marginBottom: '3rem', background: 'white', padding: '1.5rem', borderRadius: '1.5rem', border: '1px solid var(--stone-200)', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>

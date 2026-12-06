@@ -7,7 +7,7 @@ import { Calculator, CheckCircle2, ChevronRight } from 'lucide-react';
 import ProductScrollMenu from '@/components/ProductScrollMenu';
 import { trackCalculatorEstimate } from '@/lib/analytics';
 import { buildCalculatorUrl } from '@/lib/seo';
-import { serviceFeePolicy } from '@/data/serviceFees';
+import { multiWindowEstimate } from '@/data/calculatorFaq';
 
 type CalculatorProduct = {
   id: string;
@@ -281,19 +281,24 @@ export function CalculatorForm({ products: bootstrapProducts }: CalculatorClient
                 <span>NT$ {result.material_cost.toLocaleString()}</span>
               </div>
               <div className="result-row">
-                <span>安裝費</span>
+                <span>基本安裝費</span>
                 <span>NT$ {result.install_cost.toLocaleString()}</span>
               </div>
               <div className="result-total">
-                <span>總估價</span>
+                <span>本窗總估價</span>
                 <span>NT$ {result.total_price.toLocaleString()}</span>
               </div>
-              <p className="form-hint" style={{ marginTop: '0.75rem', fontSize: '0.875rem', color: 'var(--stone-700)' }}>
-                單一窗的材料費與安裝費先作線上初估；整筆工程最低總施工費為 NT$1,300，非每窗最低安裝費。特殊窗型、配件與施工條件須於丈量後確認正式報價。
-              </p>
-              <p className="form-hint" style={{ marginTop: '0.75rem', color: 'var(--amber-800)' }}>
-                <strong>車資提醒：</strong>線上試算金額不隨地區變動，也未含車資。{serviceFeePolicy}
-              </p>
+              <div style={{ display: 'grid', gap: '0.5rem', marginTop: '0.75rem', fontSize: '0.875rem', color: 'var(--stone-700)' }}>
+                <p>{multiWindowEstimate.windowCosts}</p>
+                <p>{multiWindowEstimate.projectMinimum}</p>
+                <p>{multiWindowEstimate.travel}</p>
+                <p>{multiWindowEstimate.formalQuote}</p>
+                <p>
+                  <Link href="/blog/curtain-price-guide-2026/" style={{ color: 'var(--amber-800)', textDecoration: 'underline' }}>
+                    查看窗簾價格指南與安裝費用說明
+                  </Link>
+                </p>
+              </div>
               <p className="form-hint" style={{ marginTop: '1.25rem', fontSize: '0.875rem', color: 'var(--stone-700)' }}>
                 試算結果不會自動送出；請透過電話或 LINE 提供品項、尺寸及所在地，預約丈量。
               </p>

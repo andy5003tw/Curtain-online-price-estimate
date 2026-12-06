@@ -2,9 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { knowledgePosts, knowledgeCategories } from '@/data/knowledgePosts';
-import { ChevronLeft, Calendar, Tag as TagIcon, Clock } from 'lucide-react';
+import { Blinds, Calendar, Calculator, ChevronLeft, Clock, Layers, MapPin, ReceiptText, Ruler, Scale, SlidersHorizontal, Tag as TagIcon, Wrench } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { FAQ } from '@/data/knowledgePosts';
 import { absoluteUrl, buildOgTwitterMeta, COMPANY_NAME } from '@/lib/seo';
 import { withBasePath, withBasePathInHtml } from '@/lib/base-path';
+
+const faqIcons: Record<NonNullable<FAQ['icon']>, LucideIcon> = {
+  options: SlidersHorizontal,
+  measure: Ruler,
+  installation: Wrench,
+  value: Scale,
+  quote: ReceiptText,
+  blinds: Blinds,
+  calculator: Calculator,
+  materials: Layers,
+  location: MapPin,
+};
 
 const PRICE_GUIDE_SNIPPET_VARIANTS = {
   A: {
@@ -18,8 +32,6 @@ const PRICE_GUIDE_SNIPPET_VARIANTS = {
       '先看窗簾價格多少合理、窗簾價格、百葉窗價格試算與窗簾安裝費用差異，再進線上估價比較捲簾、紗簾、實木百葉與訂製窗簾。',
   },
 } as const;
-
-const BLOG_KNOWLEDGE_SUFFIX = ' | 宏森開發窗簾知識';
 
 function resolveBlogSnippet(post: (typeof knowledgePosts)[number]) {
   if (post.id !== 'curtain-price-guide-2026') {
@@ -45,14 +57,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const post = knowledgePosts.find((p) => p.id === id);
   if (!post) return { title: '找不到文章' };
   const snippet = resolveBlogSnippet(post);
-  const metadataTitle = `${snippet.title}${BLOG_KNOWLEDGE_SUFFIX}`;
 
   return {
-    title: metadataTitle,
+    title: snippet.title,
     description: snippet.description,
     keywords: post.tags,
     ...buildOgTwitterMeta({
-      title: metadataTitle,
+      title: `${snippet.title} | ${COMPANY_NAME}`,
       description: snippet.description,
       path: `/blog/${post.id}/`,
       image: post.coverImage,
@@ -186,17 +197,31 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
 
               {/* FAQ Section */}
               {post.faqs && post.faqs.length > 0 && (
-                <div style={{ marginTop: '4rem', padding: '2rem', background: 'var(--stone-50)', borderRadius: '1rem' }}>
+                <div
+                  id={post.id === 'curtain-price-guide-2026' ? 'price-guide-faq' : undefined}
+                  className="section-anchor"
+                  style={{ marginTop: '4rem', padding: 'var(--blog-faq-padding, 2rem)', background: 'var(--stone-50)', borderRadius: '1rem' }}
+                >
                   <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--stone-900)', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <span style={{ color: 'var(--amber-600)' }}>FAQ</span> 常見問與答
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    {post.faqs.map((faq, index) => (
-                      <div key={index}>
-                        <h4 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--stone-900)', marginBottom: '0.5rem' }}>Q: {faq.question}</h4>
-                        <p style={{ fontSize: '1rem', color: 'var(--stone-600)', margin: 0 }}>A: {faq.answer}</p>
-                      </div>
-                    ))}
+                    {post.faqs.map(faq => {
+                      const Icon = faq.icon ? faqIcons[faq.icon] : undefined;
+                      return (
+                        <div key={faq.question} className={Icon ? 'blog-faq-row' : undefined}>
+                          {Icon && (
+                            <span className="blog-faq-icon" aria-hidden="true">
+                              <Icon size={20} strokeWidth={1.8} />
+                            </span>
+                          )}
+                          <div>
+                            <h4 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--stone-900)', marginBottom: '0.5rem' }}>Q: {faq.question}</h4>
+                            <p style={{ fontSize: '1rem', color: 'var(--stone-600)', margin: 0 }}>A: {faq.answer}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -232,6 +257,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
         .blog-content h2 { font-size: 1.6rem; font-weight: 700; color: var(--stone-900); margin: 2.5rem 0 1rem; position: relative; padding-left: 1rem; }
         .blog-content h2::before { content: ''; position: absolute; left: 0; top: 0.2rem; bottom: 0.2rem; width: 4px; background: var(--amber-500); border-radius: 4px; }
         .blog-content p { margin-bottom: 1.5rem; }
+        .blog-content .editorial-illustrated { margin-bottom: 1.5rem; }
+        .blog-content .editorial-illustrated__copy > :last-child { margin-bottom: 0; }
+        #price-guide-faq { --blog-faq-padding: clamp(0.875rem, 4vw, 2rem); }
+        .blog-faq-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(0.5rem, 2vw, 0.875rem); align-items: start; }
+        .blog-faq-icon { display: grid; place-items: center; width: clamp(1.875rem, 5vw, 2.5rem); aspect-ratio: 1; border-radius: 0.65rem; background: var(--amber-100); color: var(--amber-800); }
         .blog-content a { color: var(--amber-700); text-decoration: underline; text-decoration-color: var(--amber-200); text-underline-offset: 4px; transition: all 0.2s; font-weight: 600; }
         .blog-content a:hover { color: var(--amber-600); text-decoration-color: var(--amber-500); }
         .price-guide-content { container: price-guide / inline-size; }

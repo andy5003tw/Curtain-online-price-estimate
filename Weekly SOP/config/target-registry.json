@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "siteId": "curtain-online",
   "generatedFrom": "src/data/products.ts",
-  "updatedAt": "2026-10-28",
+  "updatedAt": "2026-12-01",
   "targets": [
     {
       "clusterId": "core-curtain",
@@ -37,7 +37,7 @@
       "ownerUrl": "/products/custom-curtains/",
       "pageType": "product",
       "priority": "P0",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "critical",
       "lastChangedAt": "2026-10-28",
       "status": "active"
@@ -58,7 +58,7 @@
       "ownerUrl": "/products/seamless-sheer-curtains/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-10-11",
       "status": "active"
@@ -77,7 +77,7 @@
       "ownerUrl": "/products/s-fold-curtains/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-10-15",
       "status": "active"
@@ -87,6 +87,7 @@
       "layer": "product",
       "primaryKeyword": "醫院隔簾價格",
       "variants": [
+        "病房隔簾",
         "醫療隔簾",
         "醫院窗簾",
         "防燃窗簾",
@@ -97,7 +98,7 @@
       "ownerUrl": "/products/hospital-curtains/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-06-24",
       "status": "active"
@@ -107,6 +108,7 @@
       "layer": "product",
       "primaryKeyword": "羅馬簾",
       "variants": [
+        "羅馬簾價格",
         "羅馬簾訂製",
         "小窗窗簾",
         "摺疊簾",
@@ -116,7 +118,7 @@
       "ownerUrl": "/products/roman-shades/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-06-24",
       "status": "active"
@@ -126,6 +128,7 @@
       "layer": "product",
       "primaryKeyword": "捲簾",
       "variants": [
+        "捲簾價格",
         "捲簾價格試算",
         "捲簾安裝價格",
         "台北捲簾價格",
@@ -137,7 +140,7 @@
       "ownerUrl": "/products/roller-blinds/",
       "pageType": "product",
       "priority": "P0",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "critical",
       "lastChangedAt": "2026-10-21",
       "status": "active"
@@ -159,7 +162,7 @@
       "ownerUrl": "/products/aluminum-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-10-11",
       "status": "active"
@@ -172,7 +175,6 @@
         "木百葉窗簾價格",
         "台北實木百葉窗價格",
         "三重實木百葉窗價格",
-        "實木百葉窗價格試算",
         "木百葉窗簾訂製",
         "書房窗簾"
       ],
@@ -180,7 +182,7 @@
       "ownerUrl": "/products/wooden-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-09-24",
       "status": "active"
@@ -200,7 +202,7 @@
       "ownerUrl": "/products/bamboo-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "medium",
       "lastChangedAt": "2026-06-24",
       "status": "active"
@@ -210,6 +212,8 @@
       "layer": "product",
       "primaryKeyword": "風琴簾",
       "variants": [
+        "風琴簾價格",
+        "日夜蜂巢簾價格",
         "台北風琴簾價格",
         "三重風琴簾價格",
         "風琴簾價格試算",
@@ -223,7 +227,7 @@
       "ownerUrl": "/products/honeycomb-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-07-29",
       "status": "active"
@@ -233,6 +237,7 @@
       "layer": "product",
       "primaryKeyword": "調光簾",
       "variants": [
+        "調光簾價格",
         "調光簾價格試算",
         "調光簾一才價格",
         "台北調光簾價格",
@@ -244,7 +249,7 @@
       "ownerUrl": "/products/zebra-blinds/",
       "pageType": "product",
       "priority": "P0",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "critical",
       "lastChangedAt": "2026-10-21",
       "status": "active"
@@ -264,7 +269,7 @@
       "ownerUrl": "/products/soft-sheer-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-06-24",
       "status": "active"
@@ -283,7 +288,7 @@
       "ownerUrl": "/products/vertical-blinds/",
       "pageType": "product",
       "priority": "P1",
-      "schemaProfile": "product",
+      "schemaProfile": "service",
       "businessValue": "high",
       "lastChangedAt": "2026-06-24",
       "status": "active"

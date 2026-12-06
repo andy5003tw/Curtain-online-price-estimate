@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getLocationPageById, isCityOverviewLocationPage, locationPages } from '@/data/locationPages';
 import { products } from '@/data/products';
 import { businessEvidence } from '@/data/businessEvidence';
-import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, productPath } from '@/lib/seo';
+import { absoluteUrl, buildCalculatorUrl, buildOgTwitterMeta, COMPANY_NAME, productPath } from '@/lib/seo';
 import { withBasePath } from '@/lib/base-path';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
 import { ChevronRight, MapPin, CheckCircle2, Calculator, BookOpen, Sparkles, ShieldCheck, ArrowUpRight, ReceiptText, Store, SwatchBook, Sofa, TreePine, Moon, Ruler } from 'lucide-react';
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   if (!pageData) return { title: '找不到頁面' };
 
   const locationCopy = buildLocationCopy(pageData);
-  const title = `${locationCopy.title} | 宏森開發窗簾`;
+  const title = locationCopy.title;
   const description = pageData.seoDescription ?? locationCopy.description;
   const pagePath = `/location/${pageData.id}/`;
 
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     description,
     keywords: pageData.keywords,
     ...buildOgTwitterMeta({
-      title,
+      title: `${title} | ${COMPANY_NAME}`,
       description,
       path: pagePath,
       image: pageData.heroImage,

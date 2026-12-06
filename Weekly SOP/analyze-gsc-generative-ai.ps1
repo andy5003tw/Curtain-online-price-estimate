@@ -67,22 +67,51 @@ function ConvertTo-Number([string]$Value) {
   return $number
 }
 
-function Get-DataPairs($Rows) {
-  $result = @()
-  foreach ($row in ($Rows | Where-Object { $_.row -gt 1 })) {
-    $label = [string]$row.values['A']
-    $value = [string]$row.values['B']
-    if ($label -and $value) {
-      $result += [pscustomobject]@{ label = $label; impressions = [int](ConvertTo-Number $value) }
-    }
+function Get-MetricRows($Rows, [string]$SheetName, [string]$LabelHeader) {
+  $header = $Rows | Select-Object -First 1
+  $columns = @{}
+  foreach ($cell in $header.values.GetEnumerator()) {
+    $name = ([string]$cell.Value).Trim()
+    if ($name -notin @($LabelHeader, '點擊', '曝光', '點閱率')) { continue }
+    if ($columns.ContainsKey($name)) { throw "工作表「$SheetName」有重複欄位：$name" }
+    $columns[$name] = $cell.Key
   }
-  return $result
+  if (-not ($columns.ContainsKey($LabelHeader) -and $columns.ContainsKey('曝光'))) {
+    throw "工作表「$SheetName」缺少「$LabelHeader」或「曝光」欄位。"
+  }
+  foreach ($row in ($Rows | Where-Object { $_.row -gt $header.row })) {
+    $label = [string]$row.values[$columns[$LabelHeader]]
+    if (-not $label) { continue }
+    $impressions = [int](ConvertTo-Number $row.values[$columns['曝光']])
+    $clicks = if ($columns.ContainsKey('點擊')) {
+      [int](ConvertTo-Number $row.values[$columns['點擊']])
+    } else { $null }
+    $ctr = if ($columns.ContainsKey('點閱率')) {
+      $value = [string]$row.values[$columns['點閱率']]
+      if ($value.EndsWith('%')) { ConvertTo-Number $value.TrimEnd('%') }
+      elseif ($value) { [math]::Round(100 * (ConvertTo-Number $value), 2) }
+    } elseif ($null -ne $clicks -and $impressions -gt 0) {
+      [math]::Round(100.0 * $clicks / $impressions, 2)
+    }
+    [pscustomobject]@{ label = $label; impressions = $impressions; clicks = $clicks; ctr = $ctr }
+  }
+}
+
+function Format-Metrics($Row) {
+  $parts = @("曝光 $($Row.impressions)")
+  if ($null -ne $Row.clicks) { $parts += "點擊 $($Row.clicks)" }
+  if ($null -ne $Row.ctr) { $parts += "CTR $($Row.ctr)%" }
+  return ($parts -join '，')
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $input = Get-Item -LiteralPath $InputPath -ErrorAction Stop
 if ($input.Extension -ne '.xlsx') { throw '請選擇 GSC「生成式 AI 功能」匯出的 .xlsx 檔案。' }
 if (-not (Test-Path -LiteralPath $RuntimeRoot -PathType Container)) { throw "找不到 RuntimeRoot：$RuntimeRoot" }
+
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$relativeSourcePath = [System.IO.Path]::GetRelativePath($projectRoot, $input.FullName).Replace('\', '/')
+$sourcePath = if ($relativeSourcePath.StartsWith('GSC/', [StringComparison]::OrdinalIgnoreCase)) { $relativeSourcePath } else { $input.FullName }
 
 $archive = [System.IO.Compression.ZipFile]::OpenRead($input.FullName)
 try {
@@ -111,16 +140,18 @@ try {
     if (-not $sheetPaths.ContainsKey($required)) { throw "這不是預期的 GSC 生成式 AI 匯出檔，缺少工作表：$required" }
   }
 
-  $chart = Get-DataPairs (Get-SheetRows $archive $sheetPaths['圖表'] $sharedStrings)
-  $pages = Get-DataPairs (Get-SheetRows $archive $sheetPaths['網頁'] $sharedStrings)
-  $countries = Get-DataPairs (Get-SheetRows $archive $sheetPaths['國家_地區'] $sharedStrings)
-  $devices = Get-DataPairs (Get-SheetRows $archive $sheetPaths['裝置'] $sharedStrings)
+  $chart = @(Get-MetricRows (Get-SheetRows $archive $sheetPaths['圖表'] $sharedStrings) '圖表' '日期')
+  $pages = @(Get-MetricRows (Get-SheetRows $archive $sheetPaths['網頁'] $sharedStrings) '網頁' '熱門網頁')
+  $countries = @(Get-MetricRows (Get-SheetRows $archive $sheetPaths['國家_地區'] $sharedStrings) '國家_地區' '國家/地區')
+  $devices = @(Get-MetricRows (Get-SheetRows $archive $sheetPaths['裝置'] $sharedStrings) '裝置' '裝置')
   $filters = Get-SheetRows $archive $sheetPaths['篩選器'] $sharedStrings | ForEach-Object {
     [pscustomobject]@{ label = [string]$_.values['A']; value = [string]$_.values['B'] }
   }
 
   if ($chart.Count -eq 0) { throw '圖表工作表沒有可分析的日期／曝光資料。' }
   $totalImpressions = [int](($chart | Measure-Object -Property impressions -Sum).Sum)
+  $totalClicks = if ($null -ne $chart[0].clicks) { [int](($chart | Measure-Object -Property clicks -Sum).Sum) }
+  $totalCtr = if ($null -ne $totalClicks -and $totalImpressions -gt 0) { [math]::Round(100.0 * $totalClicks / $totalImpressions, 2) }
   $firstDate = ($chart | Select-Object -First 1).label
   $lastDate = ($chart | Select-Object -Last 1).label
   $topPages = @($pages | Sort-Object impressions -Descending | Select-Object -First 10)
@@ -139,15 +170,22 @@ try {
     analyzed_at = (Get-Date).ToUniversalTime().ToString('o')
     measurement_source = 'gsc_search_console_search_generative_ai_features_export'
     gsc_inference_prohibited = $true
-    source = [ordered]@{ path = $input.FullName; sha256 = Get-Sha256 $input.FullName; file_name = $input.Name }
+    source = [ordered]@{ path = $sourcePath; sha256 = Get-Sha256 $input.FullName; file_name = $input.Name }
     filters = @($filters)
     period = [ordered]@{ start_date = $firstDate; end_date = $lastDate; days = $chart.Count }
     impressions = [ordered]@{ total = $totalImpressions; daily = @($chart); average_per_day = [math]::Round($totalImpressions / $chart.Count, 2) }
+    clicks = $totalClicks
+    ctr = $totalCtr
     pages = [ordered]@{ row_total = [int](($pages | Measure-Object impressions -Sum).Sum); top_10 = $topPages; hostnames = $pageGroups }
-    countries = [ordered]@{ top_10 = $topCountries; taiwan_impressions = if ($taiwan) { $taiwan.impressions } else { 0 }; taiwan_share = if ($taiwan) { [math]::Round(($taiwan.impressions / [math]::Max(1, $totalImpressions)) * 100, 2) } else { 0 } }
+    countries = [ordered]@{
+      top_10 = $topCountries
+      taiwan_impressions = if ($taiwan) { $taiwan.impressions } else { 0 }
+      taiwan_clicks = $taiwan.clicks
+      taiwan_share = if ($taiwan) { [math]::Round(($taiwan.impressions / [math]::Max(1, $totalImpressions)) * 100, 2) } else { 0 }
+    }
     devices = $deviceBreakdown
     interpretation = [ordered]@{
-      allowed = '此資料只描述 GSC Search Generative AI 功能的曝光分布。'
+      allowed = '此資料描述 GSC Search Generative AI 功能的曝光，以及匯出檔提供的點擊與點閱率。'
       prohibited = '不可據此推論 AI engine 的品牌提及率、引用率或回答正確性；該等指標只採 direct AI engine observation。'
       deployment_note = '請以報表結束日與實際部署時間比對；結束日前的曝光不可用於評估其後的部署。'
     }
@@ -161,25 +199,31 @@ New-Item -ItemType Directory -Path $latest -Force | Out-Null
 $jsonPath = Join-Path $latest 'gsc-generative-ai-analysis.json'
 $markdownPath = Join-Path $latest 'gsc-generative-ai-analysis.md'
 $analysis | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $jsonPath -Encoding utf8
-$topPageText = @($analysis.pages.top_10 | ForEach-Object { '- ' + $_.label + ': ' + $_.impressions }) -join [Environment]::NewLine
-$deviceText = @($analysis.devices | ForEach-Object { '- ' + $_.label + ': ' + $_.impressions }) -join [Environment]::NewLine
+$siteMetrics = Format-Metrics @{ impressions = $analysis.impressions.total; clicks = $analysis.clicks; ctr = $analysis.ctr }
+$topPageText = @($analysis.pages.top_10 | ForEach-Object { "- $($_.label)（$(Format-Metrics $_)）" }) -join [Environment]::NewLine
+$deviceText = @($analysis.devices | ForEach-Object { "- $($_.label)（$(Format-Metrics $_)）" }) -join [Environment]::NewLine
+$taiwanMetrics = Format-Metrics @{ impressions = $analysis.countries.taiwan_impressions; clicks = $analysis.countries.taiwan_clicks }
 @(
   '# GSC 生成式 AI 功能分析'
   ''
   "- 分析時間：$($analysis.analyzed_at)"
   "- 來源：$($analysis.source.path)"
   "- 資料期間：$($analysis.period.start_date) ～ $($analysis.period.end_date)（$($analysis.period.days) 天）"
-  "- 曝光：$($analysis.impressions.total)，日均 $($analysis.impressions.average_per_day)"
-  "- 台灣：$($analysis.countries.taiwan_impressions)（$($analysis.countries.taiwan_share)%）"
+  "- 全站：$siteMetrics，日均曝光 $($analysis.impressions.average_per_day)"
+  if ($null -eq $analysis.clicks) { '- 此匯出檔未提供點擊資料。' }
+  "- 台灣：$taiwanMetrics，占全站曝光 $($analysis.countries.taiwan_share)%"
   ''
-  '## 前 10 個網頁'
+  '## 曝光前 10 個網頁'
+  ''
+  "網頁分頁的曝光合計為 $($analysis.pages.row_total)。全站曝光取自圖表分頁。"
+  ''
   $topPageText
   ''
   '## 裝置'
   $deviceText
   ''
   '## 口徑'
-  '- 此報表只描述 GSC Search Generative AI 功能的曝光分布。'
+  "- $($analysis.interpretation.allowed)"
   '- 不可據此推論 AI engine 的品牌提及率、引用率或回答正確性；該等指標只採 direct AI engine observation。'
 ) | Set-Content -LiteralPath $markdownPath -Encoding utf8
 

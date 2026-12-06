@@ -42,6 +42,9 @@ Weekly SOP/*
 !Weekly SOP/config/*.json
 plan.md
 
+# Local Google Search Console exports
+/GSC/
+
 private/users.php
 private/pricing-rules.php
 private/backups/*

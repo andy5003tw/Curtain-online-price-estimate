@@ -5,7 +5,9 @@ import { knowledgePosts, knowledgeCategories } from '@/data/knowledgePosts';
 import { Blinds, Calendar, Calculator, ChevronLeft, Clock, Layers, MapPin, ReceiptText, Ruler, Scale, SlidersHorizontal, Tag as TagIcon, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { FAQ } from '@/data/knowledgePosts';
+import { businessEvidence } from '@/data/businessEvidence';
 import { absoluteUrl, buildOgTwitterMeta, COMPANY_NAME } from '@/lib/seo';
+import { blogArticleIdentity, serializeJsonLd } from '@/lib/schema';
 import { withBasePath, withBasePathInHtml } from '@/lib/base-path';
 
 const faqIcons: Record<NonNullable<FAQ['icon']>, LucideIcon> = {
@@ -82,25 +84,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
   const displayDescription = post.id === 'curtain-price-guide-2026' ? snippet.description : post.description;
 
   const categoryName = knowledgeCategories.find(c => c.id === post.category)?.name || '未分類';
+  const articleIdentity = blogArticleIdentity(post.id);
 
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    ...articleIdentity,
     headline: displayTitle,
     description: displayDescription,
-    datePublished: `${post.date}T08:00:00+08:00`,
+    datePublished: post.date,
     ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
-    author: { 
-      '@type': 'Organization', 
-      name: COMPANY_NAME,
-      url: absoluteUrl('/')
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: COMPANY_NAME,
-      logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.webp') }
-    },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(`/blog/${post.id}/`) },
+    publisher: { '@id': businessEvidence.companyEntity.id },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleIdentity.url },
     image: absoluteUrl(post.coverImage)
   };
 
@@ -123,7 +118,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '首頁', item: absoluteUrl('/') },
       { '@type': 'ListItem', position: 2, name: '窗簾知識', item: absoluteUrl('/blog/') },
-      { '@type': 'ListItem', position: 3, name: displayTitle, item: absoluteUrl(`/blog/${post.id}/`) },
+      { '@type': 'ListItem', position: 3, name: displayTitle, item: articleIdentity.url },
     ],
   };
 
@@ -131,16 +126,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       {faqSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
         />
       )}
 
@@ -154,7 +149,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
             <span style={{ background: 'var(--amber-600)', color: 'white', padding: '0.2rem 0.8rem', borderRadius: '2rem', fontSize: '0.85rem', fontWeight: 600 }}>{categoryName}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--stone-400)', fontSize: '0.85rem' }}>
-              <Calendar size={14} /> {post.date}
+              <Calendar size={14} /> <time dateTime={post.date}>{post.date}</time>
             </div>
             {post.updatedAt && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--stone-400)', fontSize: '0.85rem' }}>

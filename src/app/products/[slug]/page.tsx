@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { customCurtainRelatedPriceDescription, findProductBySlugOrId, products } from '@/data/products';
+import { aluminumBlindsMainImage, customCurtainRelatedPriceDescription, findProductBySlugOrId, products } from '@/data/products';
 import { getServiceAreasForProduct } from '@/data/locationPages';
 import { businessEvidence } from '@/data/businessEvidence';
-import { absoluteUrl, buildCalculatorUrl, COMPANY_NAME, productPath } from '@/lib/seo';
+import { absoluteUrl, buildCalculatorUrl, buildOgImage, COMPANY_NAME, productPath } from '@/lib/seo';
 import { withBasePath } from '@/lib/base-path';
 import { serializeJsonLd, WEBSITE_ID } from '@/lib/schema';
 import { Blinds, BookOpen, Brush, Calculator, CalendarClock, CheckCircle2, ChevronRight, CircleQuestionMark, ClipboardCheck, Clock3, Columns3, Droplets, Factory, FileCheck2, FileSearch, GitCompareArrows, House, Layers, LayoutGrid, Leaf, Lightbulb, Link2, MapPin, Moon, Palette, PanelTop, PanelsTopLeft, Ruler, SlidersHorizontal, Sofa, SunMoon, ThermometerSun, TreePine, Waves, Wrench } from 'lucide-react';
@@ -90,7 +90,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: seo?.meta_title || product.name,
       description: seo?.meta_description || product.description,
       url: absoluteUrl(productPath(product)),
-      images: [{ url: absoluteUrl(product.image), alt: product.image_alt || product.name }],
+      images: [buildOgImage(product.image, product.image_alt || product.name)],
     },
   };
 }
@@ -138,14 +138,14 @@ const productDetails: Record<string, { features: string[]; useCases: string[]; f
     fullDesc: '捲簾價格依尺寸、布料遮光等級與安裝條件估算。辦公室、租屋與書房可先比較透光布料與遮光塗層布料，再輸入窗戶寬高試算材料與基本安裝費。浴室或潮濕廚房請先確認所選布料的防潑水規格、五金耐潮性，以及安裝位置是否會直接淋水。正式報價由到府丈量確認。',
   },
   P006: {
-    features: ['鋁合金材質堅固耐用', '精確調光', '防潮耐洗', '現代簡約外觀'],
+    features: ['鋁合金葉片', '轉動葉片調光', '葉片便於擦拭', '現代簡約外觀'],
     useCases: ['衛浴', '廚房', '辦公室'],
-    fullDesc: '百葉窗價格試算若以防潮與好清潔為優先，可先用同一尺寸試算鋁百葉的葉片寬度、窗型與基本安裝費，再透過電話或 LINE 安排丈量確認鋁百葉窗價格。鋁百葉可精準調光且防潮耐洗，適合浴室、廚房、商辦與需要高頻清潔的小窗；重視木質感時，再比較實木百葉專頁。',
+    fullDesc: '鋁百葉窗價格試算可先輸入窗戶寬高，初估材料及基本安裝費。鋁合金葉片可轉動調光，也便於日常擦拭。浴室、廚房等潮濕空間若可能直接淋水，請先看樣並確認所選葉片、五金與安裝條件，再由丈量確認正式報價。',
   },
   P007: {
-    features: ['天然木材質感溫潤', '提升空間高級感', '自然紋理獨一無二', '多種木種與色系'],
+    features: ['天然木質紋理', '轉動葉片調光', '適合乾燥空間', '可依系列看樣選色'],
     useCases: ['客廳', '書房', '餐廳'],
-    fullDesc: '實木百葉窗價格試算應先固定同一組窗戶尺寸，再比較木種、葉片寬度、表面塗裝、窗型與基本安裝費；可用線上估價確認木百葉窗簾價格，再由到府丈量確認正式報價。實木百葉適合客廳、書房與重視木質感的乾燥空間；浴室、廚房等高濕環境則應改看鋁百葉價格試算。',
+    fullDesc: '實木百葉窗價格試算可先輸入窗戶寬高，初估材料及基本安裝費。實木百葉適合客廳、書房等乾燥空間，葉片寬度、木質色樣及塗裝可看樣確認，窗型與五金則由丈量評估後提供正式報價。',
   },
   P008: {
     features: ['古樸東方韻味', '透氣性極佳', '輕盈自然材質', '環保天然'],
@@ -165,7 +165,7 @@ const productDetails: Record<string, { features: string[]; useCases: string[]; f
   P011: {
     features: ['葉片懸浮於兩層紗布間', '柔化自然光線', '兼顧隱私與採光', '精品住宅質感'],
     useCases: ['主臥', '客廳', '精品住宅', '飯店'],
-    fullDesc: '柔紗簾價格試算建議先固定同一尺寸，再比較葉片角度、透光柔化、夜間隱私與安裝費。它的葉片懸浮於兩層輕薄紗布之間，光線穿透後比調光簾更柔和，適合主臥、客廳與精品住宅想保留自然採光，又希望視覺更精緻的空間。',
+    fullDesc: '柔紗簾以兩層紗布搭配葉片，讓入室光線更柔和。想知道預算，可先輸入窗戶寬高，初估材料及基本安裝費。葉片角度、夜間隱私與安裝方式請依所選款式和現場條件確認。',
   },
   P012: {
     features: ['每組隔簾有對應的防焰標籤及證明', '抗菌功能可依需求加價選配', '頂部通風網可依場域需求配置', '確認布樣後提供該款相關證明'],
@@ -235,7 +235,7 @@ const productSeoExtras: Record<string, {
       { label: '鋁百葉窗價格試算 (150×180 cm)', range: '約 NT$ 2,200 – 3,500 起' },
       { label: '百葉窗簾價格與基本安裝', range: '依葉片寬度、窗型與施工條件確認' },
     ],
-    lsiParagraph: '百葉窗價格試算若想抓得準，通常要先固定同一組尺寸比較鋁百葉、實木百葉與風琴簾，再判斷防潮、清潔便利與隔熱需求。百葉窗簾價格、百葉窗價格、鋁百葉窗價格與三重、板橋、內湖、樹林常見安裝情境，通常會因葉片寬度、烤漆等級、窗型與安裝位置而有差異。鋁百葉窗簾（Venetian Blind）以鋁合金葉片為核心，具備防潮、防水、好清潔特性，特別適合浴室、廚房、商辦小窗與需要高頻清潔的工作空間。若想先抓預算，建議先用窗簾估價工具輸入尺寸，再由現場丈量確認細節，正式窗簾報價會更精準。',
+    lsiParagraph: '百葉窗價格試算可用同一組窗戶寬高比較鋁百葉、實木百葉與風琴簾的材料及基本安裝費。鋁合金葉片便於擦拭。浴室、廚房等潮濕位置須依所選系列確認葉片與五金的耐潮條件，若可能直接淋水，請先確認是否適用。葉片寬度、窗型和施工位置會影響正式報價，請於看樣及丈量時一併確認。',
     relatedBlogIds: ['blog-001'],
   },
   P007: {
@@ -413,15 +413,15 @@ const productV3Data: Record<string, {
   P006: {
     faqs: [
       { q: '百葉窗價格試算要先比鋁百葉、木百葉還是風琴簾？', a: '若優先考慮防潮與好清潔，先比鋁百葉；若重視木質感，先比木百葉；若主要需求是隔熱與臥室控溫，則先比風琴簾。建議用同尺寸同步試算。' },
-      { q: '鋁百葉和木百葉哪個更適合潮濕空間？', a: '潮濕空間優先選鋁百葉。鋁合金葉片防潮好清潔，適合浴室與廚房；木百葉偏重質感與木紋風格，較適合客廳與書房等乾燥空間。' },
+      { q: '鋁百葉和木百葉哪個更適合潮濕空間？', a: '潮濕空間可先看鋁百葉，並確認所選葉片與五金的耐潮條件。若可能直接淋水，請先核對該款規格與安裝位置。實木百葉較適合客廳與書房等乾燥空間。' },
       { q: '鋁百葉可以先線上估價再安排丈量嗎？', a: '可以。建議先用窗簾計算機抓預算，再安排到府丈量確認窗型、葉片寬度與安裝細節，整體窗簾報價會更準確且流程更有效率。' },
       { q: '新莊百葉窗價格試算後，正式報價通常差在哪裡？', a: '多半差在葉片寬度、安裝高度、特殊窗型與現場五金條件。先做線上估價抓基礎區間，再由丈量確認正式報價，會最接近實際施工。' },
       { q: '百葉窗簾價格除了尺寸，還要看什麼？', a: '還要看葉片寬度、烤漆等級、安裝位置、窗框條件與是否需要拆舊。這些都會讓百葉窗簾價格、百葉窗價格與正式報價產生差異。' },
     ],
-    material: '鋁合金（厚度0.18mm），烤漆表面處理',
-    colorOptions: '白色、米白、灰色、黑色、香檳金等20種，葉片寬16/25/50mm可選',
+    material: '鋁合金葉片，厚度與表面處理依系列確認',
+    colorOptions: '葉片寬度與色樣依所選型錄系列及實樣確認',
     comparisons: [
-      { feature: '防水防潮', thisProduct: '★★★★★', vs1: '★★', vs1Name: '木百葉' },
+      { feature: '潮濕空間', thisProduct: '需確認葉片、五金與是否直接淋水', vs1: '適合乾燥空間', vs1Name: '木百葉' },
       { feature: '自然質感', thisProduct: '★★★', vs1: '★★★★★', vs1Name: '木百葉' },
       { feature: '清潔便利度', thisProduct: '★★★★★', vs1: '★★★', vs1Name: '布簾' },
       { feature: '價格親和度', thisProduct: '★★★★★', vs1: '★★★', vs1Name: '木百葉' },
@@ -440,11 +440,11 @@ const productV3Data: Record<string, {
       { q: '木百葉可以用在浴室嗎？', a: '天然實木不建議長期使用在高濕環境，浴室可優先考慮防潮材質；木百葉更適合客廳、書房等乾燥空間。' },
       { q: '木百葉的葉片可調整與保養嗎？', a: '可以調整葉片角度做精準控光。日常建議乾布除塵，遇到髒污以微濕布輕拭後立即擦乾。' },
     ],
-    material: '天然實木（西洋松、白橡木、胡桃木、柚木等多種木種）',
-    colorOptions: '天然原木色、白色、淺灰色、胡桃棕等10種木紋色系',
+    material: '天然實木葉片，木種與塗裝依所選系列及實樣確認',
+    colorOptions: '葉片寬度與色樣依所選型錄系列及實樣確認',
     comparisons: [
       { feature: '自然木質感', thisProduct: '★★★★★（真實木紋）', vs1: '★★★（仿木紋）', vs1Name: '仿木百葉' },
-      { feature: '防水效果', thisProduct: '★★（不耐潮）', vs1: '★★★★★', vs1Name: '鋁百葉' },
+      { feature: '潮濕空間', thisProduct: '適合乾燥空間', vs1: '需確認葉片、五金與是否直接淋水', vs1Name: '鋁百葉' },
       { feature: '空間高級感', thisProduct: '★★★★★', vs1: '★★★', vs1Name: '鋁百葉' },
       { feature: '保養複雜度', thisProduct: '★★（需定期保養）', vs1: '★★★★★', vs1Name: '鋁百葉' },
     ],
@@ -589,7 +589,7 @@ const productGallery: Record<string, { src: string; alt: string }[]> = {
     { src: '/images/P005_roller blind04.webp', alt: '弧形落地窗沿窗排列的淺色捲簾' },
   ],
   P006: [
-    { src: '/images/P006_Aluminum blinds.webp',   alt: '鋁百葉浴室防潮安裝實景' },
+    aluminumBlindsMainImage,
     { src: '/images/P006_Aluminum blinds02.webp', alt: '鋁百葉廚房防水葉片展示' },
     { src: '/images/P006_Aluminum blinds03.webp', alt: '鋁百葉辦公室精確調光展示' },
     { src: '/images/P006_Aluminum blinds04.webp', alt: '鋁百葉多色系葉片顏色樣本' },

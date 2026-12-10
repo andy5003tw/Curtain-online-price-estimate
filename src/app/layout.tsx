@@ -4,7 +4,7 @@ import Analytics from '@/components/Analytics';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingLineBtn from '@/components/FloatingLineBtn';
-import { absoluteUrl, COMPANY_NAME, SITE_URL } from '@/lib/seo';
+import { absoluteUrl, buildOgImage, COMPANY_NAME, SITE_URL } from '@/lib/seo';
 import { businessEvidence } from '@/data/businessEvidence';
 import { withBasePath } from '@/lib/base-path';
 import { serializeJsonLd } from '@/lib/schema';
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     siteName: COMPANY_NAME,
     title: '宏森開發有限公司 | 專業窗簾訂製・三重・新北市',
     description: '窗簾訂製、線上估價、丈量與施工服務；正式報價依現場條件確認。',
-    images: [{ url: '/og-image.webp', width: 1200, height: 630, alt: '宏森窗簾' }],
+    images: [buildOgImage()],
   },
 };
 

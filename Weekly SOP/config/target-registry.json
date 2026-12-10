@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "siteId": "curtain-online",
   "generatedFrom": "src/data/products.ts",
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-10",
   "targets": [
     {
       "clusterId": "core-curtain",
@@ -164,7 +164,7 @@
       "priority": "P1",
       "schemaProfile": "service",
       "businessValue": "high",
-      "lastChangedAt": "2026-10-11",
+      "lastChangedAt": "2026-12-10",
       "status": "active"
     },
     {
@@ -184,7 +184,7 @@
       "priority": "P1",
       "schemaProfile": "service",
       "businessValue": "high",
-      "lastChangedAt": "2026-09-24",
+      "lastChangedAt": "2026-12-10",
       "status": "active"
     },
     {
@@ -271,7 +271,7 @@
       "priority": "P1",
       "schemaProfile": "service",
       "businessValue": "high",
-      "lastChangedAt": "2026-06-24",
+      "lastChangedAt": "2026-12-10",
       "status": "active"
     },
     {

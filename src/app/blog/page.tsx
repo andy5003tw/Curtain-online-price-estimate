@@ -5,6 +5,7 @@ import BlogListClient from './BlogListClient';
 import EditorialLandingHero from '@/components/EditorialLandingHero';
 import EditorialThumbnail from '@/components/EditorialThumbnail';
 import { absoluteUrl, buildOgTwitterMeta, COMPANY_NAME } from '@/lib/seo';
+import { blogArticleIdentity, serializeJsonLd } from '@/lib/schema';
 
 const BLOG_TITLE = '窗簾知識與挑選指南';
 const BLOG_DESCRIPTION = '全台最完整的窗簾知識庫。包含13大類產品（捲簾、百葉、調光簾等）的挑選指南、材質分析、價格預算、尺寸測量與保養清洗。';
@@ -36,19 +37,9 @@ const blogListSchema = {
   '@type': 'Blog',
   name: '宏森開發窗簾知識專欄',
   url: absoluteUrl('/blog/'),
-  blogPost: knowledgePosts.map(a => ({
+  blogPost: knowledgePosts.map(post => ({
     '@type': 'BlogPosting',
-    headline: a.title,
-    image: absoluteUrl(a.coverImage),
-    description: a.description,
-    datePublished: `${a.date}T08:00:00+08:00`,
-    author: { 
-      '@type': 'Organization', 
-      name: COMPANY_NAME,
-      url: absoluteUrl('/')
-    },
-    url: absoluteUrl(`/blog/${a.id}/`),
-    mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(`/blog/${a.id}/`) }
+    ...blogArticleIdentity(post.id),
   })),
 };
 
@@ -68,11 +59,11 @@ export default function BlogPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogListSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(blogListSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
       <nav className="breadcrumb" aria-label="breadcrumb">

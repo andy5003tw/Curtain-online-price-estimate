@@ -2,7 +2,8 @@ param(
   [ValidateSet('auto', 'weekly', 'monthly')]
   [string]$Mode = 'auto',
   [string]$RuntimeRoot = '',
-  [string]$RegistryPath = ''
+  [string]$RegistryPath = '',
+  [switch]$RequireFinalizedCooldown
 )
 
 $ErrorActionPreference = 'Stop'
@@ -2160,6 +2161,9 @@ function Get-NonOverlappingReviewWindows {
     $deploymentTimestamp = if ($lifecycle) { ConvertTo-DeploymentDateTimeOffset -Value ([string]$lifecycle.deployed_at) } else { $null }
     if ($deploymentTimestamp) {
       $changed = $deploymentTimestamp.Date
+      if ($RequireFinalizedCooldown -and $lifecycle.PSObject.Properties.Name -contains 'published_day') {
+        $changed = [datetime]::ParseExact([string]$lifecycle.published_day, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+      }
       $dateSource = if (-not [string]::IsNullOrWhiteSpace([string]$lifecycle.date_source)) { [string]$lifecycle.date_source } elseif ([string]$lifecycle.evidence_status -eq 'historical_deployment_accepted') { "historical_deployment_accepted ($($lifecycle.queue_id))" } else { "lifecycle.deployed.evidence.completed_at ($($lifecycle.queue_id))" }
     } elseif (-not [datetime]::TryParseExact([string]$owner.lastChangedAt, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$changed)) { continue }
     else { $changed = $changed.Date }
@@ -2886,6 +2890,29 @@ $registryRelativePath = Get-RelativePortablePath -BasePath $weeklyRoot -Path $re
 $registrySha = Get-Sha256File -Path $registryFullPath
 $registryVersion = if ($null -ne $registry.schemaVersion) { [int]$registry.schemaVersion } else { 1 }
 $lifecycleReviewDates = Get-LifecycleReviewDates -WeeklyRoot $weeklyRoot -RepositoryRoot $repoRoot
+if ($RequireFinalizedCooldown) {
+  # Confirmed publications retain their own observation windows after a new
+  # queue becomes active. Older receipts use Taipei, new releases use PT.
+  $releaseIndex = Read-JsonIfExists -Path (Join-Path $weeklyRoot 'inputs\releases.json')
+  foreach ($publication in @($releaseIndex.releases)) {
+    if (-not $publication) { continue }
+    $rawDeployment = if ($publication.deployedAt -is [datetime]) { $publication.deployedAt.ToString('o') } else { [string]$publication.deployedAt }
+    $deployedAt = ConvertTo-DeploymentDateTimeOffset -Value $rawDeployment
+    if (-not $deployedAt) { throw 'Published workflow is missing a zoned deployment timestamp.' }
+    foreach ($page in @($publication.targets)) {
+      $last = $lifecycleReviewDates[[string]$page]
+      if ($last -and (ConvertTo-DeploymentDateTimeOffset -Value ([string]$last.deployed_at)) -gt $deployedAt) { continue }
+      $lifecycleReviewDates[[string]$page] = [PSCustomObject]@{
+        deployed_at = $deployedAt.ToString('o')
+        published_day = [string]$publication.day
+        queue_id = [string]$publication.queueId
+        evidence_status = 'verified_publication'
+        date_source = "verified publication ($($publication.queueId), $($publication.timezone))"
+        receipt_path = [string]$publication.source.manifest
+      }
+    }
+  }
+}
 $manualReader = Join-Path $repoRoot 'scripts\manual-deploy-evidence-reader.mjs'
 if (-not (Test-Path -LiteralPath $manualReader -PathType Leaf)) { throw "Manual deployment evidence reader not found: $manualReader" }
 $manualJson = (& node $manualReader --weekly-root $weeklyRoot | Out-String)
@@ -3006,6 +3033,12 @@ $alignmentCandidateItems = @()
 $alignmentSignals = @()
 $observations = @()
 $ownerAnalyses = @()
+$cooldownAsOf = (Get-Date)
+if ($RequireFinalizedCooldown) {
+  # The run date can be several days later than the last common Final day.
+  $lastFinal = [datetime]::ParseExact([string]$fresh28d.end_date, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+  if ($lastFinal -lt $cooldownAsOf) { $cooldownAsOf = $lastFinal }
+}
 foreach ($owner in $owners) {
   $page = [string]$owner.ownerPage
   $manualPolicy = if ($manualPolicyByPage.ContainsKey($page)) { $manualPolicyByPage[$page] } else { $null }
@@ -3019,15 +3052,20 @@ foreach ($owner in $owners) {
   $primaryKeywordMetrics7d = Get-ExactPrimaryKeywordMetrics -Owner $owner -QueryMap $queryMap7d -QueryPageRows $queryPageRows7d -QueryAvailable ($queryRows7d.Count -gt 0) -QueryPageAvailable ($queryPageRows7d.Count -gt 0)
   $primaryKeywordMetrics28d = Get-ExactPrimaryKeywordMetrics -Owner $owner -QueryMap $queryMap28d -QueryPageRows $queryPageRows28d -QueryAvailable ($queryRows28d.Count -gt 0) -QueryPageAvailable ($queryPageRows28d.Count -gt 0)
   $compliance = Get-OwnerOutputCompliance -Owner $owner -RepoRoot $repoRoot -OutputIndex $outputHtmlIndex
-  $registryCooldown = Get-CooldownStatus -LastChangedAt ([string]$owner.lastChangedAt)
+  $changedAt = [string]$owner.lastChangedAt
+  if ($RequireFinalizedCooldown) {
+    $published = @($reviewWindows | Where-Object { $_.page -eq $page } | Select-Object -First 1)[0]
+    if ($published -and [string]$published.change_date -gt $changedAt) { $changedAt = [string]$published.change_date }
+  }
+  $registryCooldown = Get-CooldownStatus -LastChangedAt $changedAt -Now $cooldownAsOf
   $row = New-ActionRow -Priority 0 -Owner $owner -PageMetric7d $pageMetric7d -PageMetric28d $pageMetric28d -QueryMetric7d $queryMetric7d -QueryMetric28d $queryMetric28d -Compliance $compliance -Benchmark $ctrBenchmark
-  $actionHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$row.fingerprint)
+  $actionHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$row.fingerprint) -Now $cooldownAsOf
   $performanceOpportunity = Get-PerformanceOpportunity -PageMetric28d $pageMetric28d -QueryMetric28d $queryMetric28d -Benchmark $ctrBenchmark -PageType ([string]$owner.pageType)
   if ($queryPageAnalysis28d.alignment_eligible) {
     $alignmentReason = "Query × Page alignment: owner share=$($queryPageAnalysis28d.owner_share)%, cluster impressions=$($queryPageAnalysis28d.total_impressions), cannibalization=$([bool]$queryPageAnalysis28d.cannibalization)."
     $alignmentRow = New-ActionRow -Priority 0 -Owner $owner -PageMetric7d $pageMetric7d -PageMetric28d $pageMetric28d -QueryMetric7d $queryMetric7d -QueryMetric28d $queryMetric28d -Compliance $compliance -Benchmark $ctrBenchmark -EligibilityKind alignment -EligibilityReason $alignmentReason
     $alignmentRow.actionType = 'Query × Page alignment review'
-    $alignmentHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$alignmentRow.fingerprint)
+    $alignmentHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$alignmentRow.fingerprint) -Now $cooldownAsOf
     $pageHistoryCooldown = if ($actionHistoryCooldown.active) { $actionHistoryCooldown } else { $alignmentHistoryCooldown }
     $alignmentDisposition = if (-not $cycleDecisionReady) { 'monitor_only' } elseif ($manualPolicy -and $manualPolicy.classification_blocked) { 'manual_classification_required' } elseif ($manualPolicy -and $manualPolicy.cooldown_active) { 'manual_deployment_cooldown' } elseif ($manualPolicy -and $manualPolicy.awaiting_final_data) { 'manual_awaiting_final_data' } elseif ($registryCooldown.active) { 'registry_cooldown' } elseif ($pageHistoryCooldown.active) { 'action_history_cooldown' } else { 'alignment_review' }
     $alignmentSignals += [PSCustomObject]@{
@@ -3068,7 +3106,7 @@ foreach ($owner in $owners) {
     $disposition = 'performance_actionable'
     $reason = "實際輸出 HTML 已合規，但符合成效優化門檻：$($performanceOpportunity.reason)"
     $row = New-ActionRow -Priority 0 -Owner $owner -PageMetric7d $pageMetric7d -PageMetric28d $pageMetric28d -QueryMetric7d $queryMetric7d -QueryMetric28d $queryMetric28d -Compliance $compliance -Benchmark $ctrBenchmark -EligibilityKind performance -EligibilityReason $performanceOpportunity.reason
-    $actionHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$row.fingerprint)
+    $actionHistoryCooldown = Get-ActionHistoryCooldown -Entries $actionHistoryEntries -Fingerprint ([string]$row.fingerprint) -Now $cooldownAsOf
     if ($actionHistoryCooldown.active) {
       $disposition = 'action_history_cooldown'
       $reason = "相同性能優化 action fingerprint 已於 $($actionHistoryCooldown.completed_at) 完成，action-history 28d cooldown 至 $($actionHistoryCooldown.cooldown_until)。"

@@ -8,6 +8,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# The routine both-window entry now uses one transaction and never replaces an active queue.
+# Preserve the original specialized single-window, preview and custom-auth command lines.
+if ($Window -eq 'both' -and -not $PlanOnly -and -not $ObservationClusterId -and
+    -not $PSBoundParameters.ContainsKey('ClientSecretPath') -and -not $PSBoundParameters.ContainsKey('TokenPath')) {
+  & node.exe (Join-Path $PSScriptRoot 'weekly-seo.mjs') Report
+  exit $LASTEXITCODE
+}
 $scope = 'https://www.googleapis.com/auth/webmasters.readonly'
 $siteConfig = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'config\site-config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $property = [string]$siteConfig.gscProperty

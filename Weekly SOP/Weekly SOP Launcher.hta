@@ -2437,6 +2437,23 @@
 
     function runSeoGeoActionPlan(openAfter, recoveryOnly) {
       var root = getRootFolder();
+      var v2 = root + "\\Curtain Weekly 2.0.hta";
+      if (new ActiveXObject("Scripting.FileSystemObject").FileExists(v2)) {
+        if (recoveryOnly) {
+          var prior = getQueueSnapshot(root);
+          if (prior.exists && !prior.isStale) {
+            setStatusSummary("目前佇列已通過檢查，請依最新流程提示操作。", "warn");
+            updateWorkflowControls();
+            return;
+          }
+          var label = prior.isObservation ? "observation_only 監控清單" : "原有工作";
+          if (!confirm("保留" + label + "及驗收紀錄，開啟 2.0 重新分析嗎？")) return;
+        }
+        var launcher = new ActiveXObject("WScript.Shell");
+        launcher.Run('"' + launcher.ExpandEnvironmentStrings('%SystemRoot%') + '\\System32\\mshta.exe" "' + v2 + '"', 1, false);
+        setStatusSummary("請在 Weekly SOP 2.0 執行隔離分析，採用後再回此視窗操作。", "info");
+        return;
+      }
       if (!commandExists("pwsh")) {
         setStatusSummary("找不到 pwsh（PowerShell 7），無法產生 SEO/GEO 優化建議。\n不會 fallback 到 Windows PowerShell 5.1。", "error");
         updateWorkflowControls();
@@ -3151,7 +3168,10 @@
         var element = document.getElementById(id);
         if (element) { element.onclick = handler; }
       }
-      bindClick("btnFetchGscLatest", fetchLatestGscReports);
+      bindClick("btnFetchGscLatest", function () {
+        var installer = new ActiveXObject("WScript.Shell");
+        installer.Run('"' + installer.ExpandEnvironmentStrings('%SystemRoot%') + '\\System32\\mshta.exe" "' + getRootFolder() + '\\Curtain Weekly 2.0.hta"', 1, false);
+      });
       bindClick("btnSeoGeoNextSmart", executeCurrentSeoGeoNextStep);
       bindClick("btnRunSeoGeoActionPlan", function () { runSeoGeoActionPlan(true, true); });
       bindClick("btnOpenSeoGeoActionPlan", openLatestSeoGeoActionPlan);
@@ -3191,7 +3211,7 @@
       </div>
     </div>
 
-    <p class="intro">日常只要看流程提示，按下目前可用的按鈕。系統會自動以 Search Console 的 final 資料更新報表、建立行動報告，並在每一步做安全檢查。</p>
+    <p class="intro">此視窗管理已採用的工作、獨立驗收、發布及 AI 觀測。日常資料更新請回到 Weekly SOP 2.0 按「立即執行」。</p>
 
     <div class="flow-panel" id="workflowStatusPanel">
       <div class="flow-title" id="workflowStatusTitle">流程狀態：檢查中</div>
@@ -3201,7 +3221,7 @@
     <div class="report-actions">
       <button id="btnFetchGscLatest" class="btn-fetch-gsc">更新最新 GSC 資料</button>
     </div>
-    <p class="report-actions-note">系統只接受 Google 搜尋主控台已完成結算的完整日期；更新完成後會自動重建 SEO/GEO 行動報告。</p>
+    <p class="report-actions-note">請先核對工作識別碼與驗收狀態。新巡檢的候選須採用後才會出現在這裡。</p>
 
     <div class="section-title">目前 SEO/GEO（搜尋與生成式引擎優化）步驟</div>
     <div class="seo-geo-actions">

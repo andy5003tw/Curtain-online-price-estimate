@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8">
+<title>宏森窗簾線上估價  |  Weekly SOP 2.0 一鍵巡檢</title>
+<hta:application id="weekly" applicationname="CurtainWeeklyV2" singleinstance="yes" caption="yes" border="thick" maximizebutton="yes" minimizebutton="yes" scroll="yes" sysmenu="yes" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf4f7;color:#143659;font:16px/1.55 "Microsoft JhengHei UI","Microsoft JhengHei",sans-serif}
+main,.panel{display:block;max-width:58em;margin:1.15em auto;padding:1.5em 1.7em;border:1px solid #d1e1ea;border-radius:18px;background:white}
+h1{font-size:1.86em;line-height:1.22;letter-spacing:-.025em;margin:.28em 0 .42em;color:#102f50}
+h2{font-size:1.04em;margin:1.2em 0 .48em}
+.top{font:bold .75em/1.4 Arial;letter-spacing:.12em;color:#097968}
+p{margin:.4em 0;color:#466683;font-size:.88em}
+button{font:inherit;color:#17456c;background:#f4f9fd;border:1px solid #c6daeb;border-radius:10px;cursor:pointer;padding:.55em 1em;margin:.18em .18em .18em 0;max-width:100%;white-space:normal}
+button:hover{background:#dceef7;border-color:#6591ab}
+button:focus{outline:2px solid #e09726}
+button:disabled{opacity:.46;cursor:default}
+#fonts,.tag{display:inline-block;background:#f6faff;border:1px solid #d4e3ef;border-radius:2em;color:#36658b;font-size:.8em;padding:.18em .55em;margin:.1em .4em .2em 0}
+#fonts button{font-weight:bold;margin:0;padding:.25em .55em;border:0;border-radius:2em}
+#fonts .selected{background:#075e74;color:white}
+.tag{padding:.4em .8em;color:#086856;background:#e5f7f0;border-color:#b6e2ce}
+#notice{padding:.78em 1em;border-left:5px solid #168775;border-radius:9px;background:#eef9f6;margin:.85em 0;word-wrap:break-word}
+#notice.warning{background:#fff6e1;border-color:#d8911a}
+#notice.error{background:#fff1ef;border-color:#c93236}
+#primary,#next{display:block;width:100%;font-size:1.12em;font-weight:bold;letter-spacing:.03em;padding:.78em .5em;border-radius:2em;color:white;border:1px solid #045d55;background:#067e6e;box-shadow:0 5px 9px rgba(6,79,70,.16)}
+#primary:hover{background:#006c5e}
+#next{font-size:1em;border-radius:12px;background:#164d70;border-color:#164d70;box-shadow:none}
+#next:hover{background:#0e3a58}
+#stats{margin:.9em 0 .45em;font-size:.86em}
+.cell{display:inline-block;width:24%;border-left:2px solid #bee3db;padding:.22em .6em;vertical-align:top}
+.cell b{display:block;color:#086756;margin-top:.2em}
+#state{background:#f4f9fc;padding:.75em 1em;border-radius:10px;margin:.65em 0 .45em;font-size:.91em}
+#details,#more{display:none}
+#details{font-size:.88em;line-height:1.55;word-wrap:break-word}
+#events{max-height:24em;overflow:auto}
+.event{margin:.45em .1em .7em 0;padding:.7em 1em;border:1px solid #d7e4eb;border-left:4px solid #188362;border-radius:10px}
+.event.warning{border-left-color:#dfa308}
+.event.error{border-left-color:#c73746}
+.event:first-child{background:#f3f9fc}
+.event .latest{display:inline-block;margin-right:.75em;color:#184c70;font-size:.9em}
+.outcome{display:inline-block;font-weight:bold;padding:.12em .6em;margin-right:.7em;border-radius:1em;color:#08654e;background:#dcf5eb}
+.warning .outcome{color:#724800;background:#fff0b5}
+.error .outcome{color:#9c2631;background:#ffeaec}
+.outcome:before{content:"";display:inline-block;width:.66em;height:.66em;border-radius:50%;background:#11835e;margin-right:.4em}
+.warning .outcome:before{background:#df9c00}
+.error .outcome:before{background:#c62c39}
+.event .when{color:#45637b;font-size:.9em;margin:.35em 0 .2em}
+.event .message,.steps{white-space:pre-wrap;word-wrap:break-word}
+.event button{font-size:.9em;padding:.25em .6em;margin-top:.45em}
+.steps{margin-top:.45em;color:#43617a;border-top:1px solid #d6e4eb;padding-top:.5em;font-size:.94em}
+#status{margin:1em 0 0;padding-top:.75em;border-top:1px solid #d3e3ec}
+#toggle,#clearLog{font-size:.8em}
+#appScreen{padding:0 1.1em}
+#run{font-weight:bold;word-wrap:break-word}
+#advanced{font-size:.91em}
+#more{border-top:1px solid #deebee;padding-top:1em;margin-top:1em}
+#auth{float:right;margin-right:0;letter-spacing:0;font-weight:normal}
+#period{clear:both;margin:.6em 0 1.1em;line-height:1.7}
+#meter{height:6px;margin:.95em 0 .55em;background:#e0ebf1;border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:#087e6e}
+#phase{font-size:.84em;color:#3b5e79}
+#primary{border-radius:12px;font-size:1.22em}
+#headline{font-size:1.06em}
+#run{font-size:.92em;font-weight:normal;margin:.3em 0}
+#counts{font-weight:bold;margin:.45em 0;font-size:.95em}
+#attention{white-space:pre-wrap;word-wrap:break-word;color:#794907;font-size:.9em}
+#decision,#fixAuth{display:none;margin:.5em 0}
+#decision button{font-size:.92em}
+#adopt{background:#134c68;color:white;border-color:#134c68}
+#last,#probe{font-size:.83em}
+#reports{background:#143b58;color:white;border-color:#143b58}
+#advanced,#reports{min-width:10em}
+#toggle{border:none;background:transparent;color:#345d7d;padding:.45em .3em}
+#status{margin-top:.75em}
+#stage{margin:0}
+body{background:#eaf0ef;color:#203c43}
+#primary{background:#076d62;border-color:#076d62}
+#primary:hover{background:#095c56}
+#primary:disabled{background:#dbe6e4;color:#52706e;border-color:#dbe6e4}
+#reports{background:#123b42;border-color:#123b42}
+h1{color:#123b42}
+.cell{word-wrap:break-word}
+#notice button{font-size:.88em}
+#decisionText,#state,p{word-wrap:break-word}
+#clearLog{margin-top:.4em}
+@media(max-width:620px){#auth{float:none;display:block;margin:.6em 0}#reports,#advanced{display:block;width:100%}}
+@media(max-width:740px){#appScreen{padding:0 .5em}.panel{margin:.4em auto;padding:1em}.cell{width:48%;margin:.3em 0}h1{font-size:1.6em}}
+</style>
+</head>
+<body>
+<div id="appScreen"><div class="panel">
+<span class="tag" id="auth">檢查 GSC 設定中</span>
+<div class="top">CURTAIN ONLINE &nbsp; / &nbsp; WEEKLY SOP 2.0</div>
+<h1>宏森窗簾線上估價｜一鍵巡檢</h1>
+<p id="period">正在讀取上次執行結果</p>
+<button id="primary" data-op="AutoRun" disabled>立即執行</button>
+<div id="meter" role="progressbar" aria-label="巡檢進度" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+<div id="phase">一鍵完成 GSC 四檔、網站檢查、搜尋分析、對帳與測試</div>
+<div id="notice"><b id="headline">讀取上次進度</b><div id="run" role="status"></div>
+<div id="counts"></div><div id="attention"></div>
+<div id="fixAuth"><button data-op="Setup">設定 GSC 授權</button></div>
+<button id="fixInbox" style="display:none" data-op="Inbox">開啟待補資料收件匣</button>
+<div id="decision"><p id="decisionText"></p><button id="adopt" data-op="Adopt">採用為待辦</button><button id="defer" data-op="Defer">暫緩處理</button></div>
+<p id="probe"></p><p id="last"></p>
+<button data-op="Folder">開啟本批 GSC 資料夾</button><button data-op="Proof">查看四檔對帳</button></div>
+<button id="reports" data-op="Overview">查看完整報告與歷史</button>
+<button id="advanced" aria-expanded="false" aria-controls="more" onclick="toggle('more',this,'設定與維護')">設定與維護</button>
+<div id="more">
+<div id="fonts">字級 <button>90%</button><button>100%</button><button>110%</button><button>125%</button><button>140%</button></div>
+<h2>報表與收件匣</h2>
+<p>只採 Google 已結算的完整日期，資料夾使用台灣日期。開啟程式不會自動執行。</p>
+<div id="stats"><div class="cell">一般搜尋 7 天<b id="s0">待下載</b></div><div class="cell">一般搜尋 28 天<b id="s1">待下載</b></div><div class="cell">生成式 AI 7 天<b id="s2">待下載</b></div><div class="cell">生成式 AI 28 天<b id="s3">待下載</b></div></div>
+<button data-op="Inbox">開啟收件匣</button>
+<p>詢價彙總放入 leads，發布收據放入 releases。已確認本站來源、全球全部裝置及完整日期的 GSC 官方四檔，可直接放入 gsc／confirmed，多批請依結算日期分資料夾。</p>
+<button data-op="Setup">首次設定 GSC</button><button data-op="Latest">最新行動報告</button><button data-op="History">歷史紀錄</button>
+<div id="setupHelp"><p>按「首次設定 GSC」使用本站桌面用戶端。若沒有設定檔，請在同一個 Google Cloud 專案啟用 API 並建立用戶端，下載 JSON 後按「選擇用戶端 JSON」。</p>
+<button data-op="SetupFile">選擇用戶端 JSON</button><button data-op="Cloud">1　啟用 Search Console API</button><button data-op="Clients">2　建立桌面 OAuth 用戶端</button></div>
+<h2>SEO／GEO／Schema 工作進度</h2>
+<div id="state">讀取工作中</div>
+<button id="next" data-op="Queue">檢視建議與待辦</button><button data-op="Tracking">詢價與發布後追蹤</button>
+<button data-op="Audit">單獨檢查網站</button>
+<button data-op="Legacy">分輪指令、驗收、部署與 AI 觀測</button>
+<p>先檢閱並採用建議，再從進階工作視窗複製本輪指令。發布仍需核對驗收及部署範圍。</p>
+<h2>連線與核對</h2>
+<button data-op="Report">更新四檔與巡檢報告</button>
+<button data-op="Check">重新檢查授權</button><button data-op="Force">重新抓取</button><button data-op="Import">匯入官方 Excel</button><button data-op="Compare">四檔對帳</button><button data-op="Retry">補查分析與網站</button>
+<p>對帳請選 GSC 介面獨立匯出的四份 Excel。補查會沿用目前四檔，補足缺少的前期與地區資料，並重新查核網站及 Google 索引。</p>
+<p>若 OAuth 外部應用仍為 Testing，更新權杖可能於七天後失效。請使用有估價站權限的 Google 帳號。</p>
+<button data-op="Historical">歷史四檔對帳</button><button data-op="Zip">匯入成效 ZIP</button>
+<p>官方四檔可獨立對帳。單一 ZIP 只產生隔離分析，不影響已採用的工作。</p>
+</div>
+<div id="status"><p id="stage">待命中。</p>
+<button id="toggle" aria-controls="details" aria-expanded="false" onclick="toggle('details',this,'執行明細')">展開執行明細</button>
+<div id="details">
+<button id="clearLog" disabled onclick="clearScreenLog()" title="只清除此視窗的明細，保留歷史報告與工作佇列">清除畫面明細</button>
+<p id="logInfo" role="status">尚無已完成的操作。</p><div id="events"></div></div></div>
+</div></div>
+<script language="javascript">
+var byId=function(id){return document.getElementById(id);};
+var shell,fs,home,root,proc,ticket,started,timer,busy=false,last={},active,currentLog=null,testMode=false;
+var replyWaits=0,recoverRun=null;
+var statuses={planned:'待執行',working:'待獨立驗收',observation_only:'僅供觀察',stale_plan:'計畫已過期',local_validated:'本機驗收完成'};
+function toggle(id,b,title){
+ var show=byId(id).style.display!=='block';
+ byId(id).style.display=show?'block':'none';
+ b.innerText=(show?'收合':id==='more'?'':'展開')+title;b.setAttribute('aria-expanded',String(show));
+ if(show&&id==='details')byId('events').scrollTop=0;
+}
+function timeTW(ms){
+ // HTA runs in the IE engine. Taiwan time is UTC+8 throughout the year.
+ return new Date(ms+8*3600000).toISOString().slice(0,19).replace('T',' ');
+}
+function beginLog(op,label){
+ if(op==='Status'&&currentLog)return; // Repeated status polls belong to one check.
+ currentLog={name:op==='Status'?'讀取工作狀態':(label||op).replace(/^下一步\s*/,''),start:new Date().getTime(),steps:[]};
+}
+function logStep(text){
+ if(!currentLog||!text)return;
+ var steps=currentLog.steps;
+ if(steps.length&&steps[steps.length-1].text===text)return;
+ steps.push({time:timeTW(new Date().getTime()).slice(11),text:text});
+ if(steps.length>45)steps.shift();
+}
+function logNode(parent,tag,cls,text){
+ var node=document.createElement(tag);
+ node.className=cls;node.appendChild(document.createTextNode(text));parent.appendChild(node);
+ return node;
+}
+function finishLog(level,message){
+ if(!currentLog)return;
+ var entry=currentLog,events=byId('events'),row=document.createElement('div');
+ var seconds=Math.max(0,new Date().getTime()-entry.start)/1000;
+ var result=level==='ok'?'成功':level==='warning'?'提醒':'失敗';
+ row.className='event '+(level==='ok'||level==='warning'?level:'error');
+ logNode(row,'b','latest','最新');
+ logNode(row,'span','outcome',result);
+ logNode(row,'b','operation',entry.name);
+ logNode(row,'div','when',timeTW(entry.start)+' 開始（台灣） · 耗時 '+seconds.toFixed(1)+' 秒');
+ logNode(row,'div','message',message);
+ if(entry.steps.length){
+  var lines=[];
+  for(var i=0;i<entry.steps.length;i++)lines.push(entry.steps[i].time+'　'+entry.steps[i].text);
+  var btn=logNode(row,'button','','展開步驟'),steps=logNode(row,'div','steps',lines.join('\n'));
+  steps.style.display='none';btn.setAttribute('aria-expanded','false');
+  btn.onclick=function(){
+   var show=steps.style.display==='none';
+   steps.style.display=show?'block':'none';this.innerText=show?'收合步驟':'展開步驟';
+   this.setAttribute('aria-expanded',String(show));
+  };
+ }
+ // HTA can include hidden text when the user copies the whole window.
+ var previous=events.firstChild;
+ if(previous&&previous.firstChild.className==='latest')previous.removeChild(previous.firstChild);
+ events.insertBefore(row,previous);
+ if(events.children.length>45)events.removeChild(events.lastChild);
+ currentLog=null;events.scrollTop=0;
+ byId('logInfo').innerText='本視窗最近 '+events.children.length+' 筆操作，最新結果在上方。';
+ byId('clearLog').disabled=false;
+}
+function clearScreenLog(){
+ var events=byId('events');
+ while(events.firstChild)events.removeChild(events.firstChild);
+ if(currentLog)currentLog.steps=[];
+ byId('logInfo').innerText='已清除畫面明細，歷史紀錄已保留。';
+ if(byId('details').style.display!=='block')toggle('details',byId('toggle'),'執行明細');
+ byId('clearLog').disabled=true;
+}
+function read(file){
+ var s=new ActiveXObject('ADODB.Stream');s.Type=2;s.Charset='utf-8';s.Open();
+ try{s.LoadFromFile(file);return JSON.parse(s.ReadText());}finally{s.Close();}
+}
+function font(scale,persist){
+ var list=byId('fonts').getElementsByTagName('button');
+ if(!/^(90|100|110|125|140)$/.test(scale))scale=110;
+ document.body.style.fontSize=(16*scale/100)+'px';
+ for(var i=0;i<list.length;i++)list[i].className=parseInt(list[i].innerText,10)==scale?'selected':'';
+ if(persist&&!testMode)try{shell.RegWrite('HKCU\\Software\\CurtainOnline\\WeeklySOP\\Font',Number(scale),'REG_DWORD');}catch(ignore){}
+}
+function allowed(op){
+ var q=last.queue,s=q&&q.status,c=last.auto&&last.auto.candidate;
+ switch(op){
+ case 'Adopt':return !!c&&(c.status==='pending'||c.status==='deferred');
+ case 'Defer':return !!c&&c.status==='pending';
+ case 'Folder':return !!(last.pending||last.archive);
+ case 'Compare':return !!last.archive&&!last.pending;
+ case 'Latest':return !!last.latest;
+ case 'History':return true;
+ case 'Retry':return true;
+ case 'Proof':return !!last.proof;
+ case 'Tracking':case 'Queue':return !!last.auto;
+ default:return true;
+ }
+}
+function buttons(){
+ var b=document.getElementsByTagName('button');
+ for(var i=0;i<b.length;i++){var op=b[i].getAttribute('data-op');if(op)b[i].disabled=busy||!allowed(op);}
+}
+function tiles(text){for(var i=0;i<4;i++)byId('s'+i).innerText=text;}
+function meter(done,total,text){
+ var percent=total?Math.min(100,Math.round(100*done/total)):0;
+ byId('fill').style.width=percent+'%';
+ byId('meter').setAttribute('aria-valuenow',String(percent));
+ byId('phase').innerText=text;
+}
+function showOverview(r){
+ var a=last.auto,cycle=last.cycle||{},c=a&&a.candidate,m=a&&a.metrics||{};
+ var when=a&&a.finishedAt?timeTW(Date.parse(a.finishedAt)):'尚未執行一鍵巡檢';
+ byId('period').innerText='本次 '+(cycle.mode===28?'28 天重點優化':'7 天巡檢')+(cycle.nextExtended?'　·　下次重點優化 '+cycle.nextExtended:'')+'　·　'+(a?'上次 '+when+'（台灣）':when)+(last.latest?'　·　最近成功 '+last.latest.slice(-8):'');
+ byId('fixAuth').style.display=!last.authorized||last.needsAuth?'block':'none';
+ var attention=a?a.attention.join(' '):'';
+ var gscOnly=m.end&&/獨立四檔待補|GSC 收件匣|獨立四檔對帳待完成/.test(attention)&&!/詢價|發布收據|inbox\/(leads|releases)/.test(attention);
+ byId('fixInbox').style.display=gscOnly||attention.indexOf('inbox/')>=0?'inline-block':'none';
+ byId('fixInbox').setAttribute('data-op',gscOnly?'GscInbox':'Inbox');
+ byId('fixInbox').innerText=gscOnly?'開啟 '+m.end+' 四檔對帳資料夾':'開啟待補資料收件匣';
+ byId('decision').style.display=c&&allowed('Adopt')&&!busy?'block':'none';
+ byId('defer').style.display=allowed('Defer')?'inline-block':'none';
+ if(c)byId('decisionText').innerText=(c.status==='deferred'?'已暫緩。':'')+'請先查看完整報告。採用 '+c.count+' 項建議只會建立待辦，不會自動改站或發布。';
+ if(busy)return;
+ byId('counts').innerText='';
+ byId('attention').innerText='';
+ if(a){
+  meter(a.total,a.total,'上次 '+a.mode+' 天巡檢　·　已結束 '+a.total+'／'+a.total+' 個步驟　·　批次 '+a.runId+'　·　耗時 '+Math.round((Date.parse(a.finishedAt)-Date.parse(a.startedAt))/1000)+' 秒');
+  byId('counts').innerText='異常 '+a.errors+'　提醒 '+a.warnings+'　觀察 '+(typeof m.watch==='number'?m.watch:'未查核')+'　待決策 '+(c&&c.status==='pending'?c.count:0);
+  byId('attention').innerText=a.attention.length?'• '+a.attention.join('\n• ')+(a.errors+a.warnings>a.attention.length?'\n其餘項目請查看完整報告。':''):'';
+  if((active==='AutoRun'&&r.message===a.message)||
+     ((active==='Status'||active==='Adopt'||active==='Defer')&&r.level==='ok')){
+    byId('run').innerText=a.message;
+    byId('notice').className=a.level;
+    byId('headline').innerText=a.level==='error'?'巡檢有異常':a.level==='warning'?'巡檢有提醒':'巡檢完成';
+  }
+ }else{
+  meter(0,0,'一次完成 GSC 四檔、網站檢查、搜尋分析、對帳與測試');
+  if(active==='Status'&&last.authorized&&last.queue&&last.queue.status==='stale_plan'&&!last.queue.count&&/^上次觀察計畫/.test(r.message)){
+   byId('headline').innerText='原觀察紀錄已保留';
+   byId('run').innerText='舊觀察計畫的來源已有更新，按「立即執行」即可重新分析。';
+  }
+ }
+}
+function localPath(relative){
+ if(!relative || !/^(Weekly SOP|GSC)(\/[a-zA-Z0-9_.-]+)*$/.test(relative)||relative.indexOf('..')>=0)throw Error('路徑格式錯誤');
+ return fs.BuildPath(root,relative.replace(/\//g,'\\'));
+}
+function openLocal(relative){
+ var f=localPath(relative);
+ if(fs.FolderExists(f))shell.Run('explorer.exe "'+f+'"',1,false);
+ else if(fs.FileExists(f)&&/\.(html|json)$/.test(f))shell.Run((/\.json$/.test(f)?'notepad.exe ':'')+'"'+f+'"',1,false);
+ else throw Error('指定的檔案不存在');
+}
+function render(r){
+ if(typeof r.authorized==='boolean')last=r;
+ var q=last.queue,s=q&&q.status,a=last.archive,probe=last.settlement;
+ if(r.running&&!testMode){
+  busy=true;
+  window.setTimeout(function(){busy=false;launch('Status');},1800);
+ }
+ byId('auth').innerText=last.authorized?(last.needsAuth?'授權待更新': '本機已有設定')+'  ·  online.hong-sen.com':'尚未設定 GSC';
+ byId('setupHelp').style.display=last.authorized&&!last.needsAuth?'none':'block';
+ byId('headline').innerText=r.level==='error'?'操作未完成':busy?'執行中':last.authorized?'GSC 週報':'請先設定 Google 唯讀授權';
+ byId('probe').innerText=probe?'最近探測 Web '+probe.webEnd+' · AI '+probe.aiEnd+' · 共同截止 '+probe.end+' PT':
+  a&&a.webEnd&&a.aiEnd?'報告記錄 Web '+a.webEnd+' · AI '+a.aiEnd+' PT':'尚無可顯示的結算日期';
+ byId('last').innerText=a?'本批採用 '+a.end+' PT · '+(a.reused?'沿用原批 '+a.downloadId+' · ':'')+'四檔歸檔日 '+a.day+'（台灣） · '+(a.covers?'已涵蓋上週日 ':'尚未涵蓋上週日 ')+a.sunday+(a.analysisReady?'':' · 分析待補查'):'目前沒有已驗證的四份報表';
+ if(a&&probe&&(probe.end!==a.end||probe.webEnd!==a.webEnd||probe.aiEnd!==a.aiEnd))byId('last').innerText+=' · 報告待同步';
+ byId('primary').title=byId('probe').innerText+'\n'+byId('last').innerText;
+ if(a)byId('last').innerText+=' · 網站'+(a.auditOk===true?(a.issues?'有 '+a.issues+' 項提醒':'已檢查'):a.auditOk===false?'有異常':'未檢查')+' · 四檔對帳'+(a.comparison==='passed'?' 70 / 70 相符':a.comparison?'待核對':'尚未執行');
+ byId('run').innerText=r.message;
+ byId('notice').className=r.level;
+ byId('stage').innerText=r.message;
+ var download=active==='Report'||active==='Force'||active==='AutoRun';
+ tiles(last.pending?'已歸檔 '+last.pending.end:download&&r.level==='error'?'本次未完成':a?'完成 '+a.end:'待下載');
+ if(r.running&&(r.running.action==='Report'||r.running.action==='Force'||r.running.action==='AutoRun')){
+  var ids=['web-7','web-28','ai-7','ai-28'];
+  for(var k=0;k<ids.length;k++)byId('s'+k).innerText=(r.running.verified||[]).indexOf(ids[k])>=0?'已驗證':'處理中';
+ }
+ byId('state').innerText=q?q.detail:'尚無已採用的工作。';
+ showOverview(r);
+ buttons();
+ if(r.open)openLocal(r.open);
+ // Only mark success once the requested file has also opened.
+ if(r.running){logStep(r.message);if(r.running.stage)meter(r.running.stage.current-1,7,r.running.text);}
+ else finishLog(r.level,r.message);
+}
+
+function fail(e){
+ busy=false;proc=null;recoverRun=null;window.clearInterval(timer);
+ if(testMode){var f=fs.CreateTextFile(root+'\\Weekly SOP\\state\\hta-check.json',true,true);f.Write(JSON.stringify({error:String(e.message||e),source:e.stack||'',active:active}));f.Close();window.close();return;}
+ render({level:'error',message:String(e.message||e)});
+}
+function poll(){
+ if(!busy||!proc)return;
+ try{
+   if(proc.Status===0){
+    var t='執行中';
+    try{
+     var p=read(root+'\\Weekly SOP\\state\\progress.json');
+     if(p.action===active&&Date.parse(p.started)>=started-1000){
+      t=p.text;logStep(t);
+      if(active==='AutoRun'&&p.stage)meter(p.stage.current-1,p.stage.total,'步驟 '+p.stage.current+'／'+p.stage.total+'　'+t);
+      if(active==='Report'||active==='Force'||active==='AutoRun'){
+       var ids=['web-7','web-28','ai-7','ai-28'];
+       for(var k=0;k<ids.length;k++)if(p.verified.indexOf(ids[k])!==-1)byId('s'+k).innerText='已驗證';
+      }
+     }
+    }catch(ignore){}
+    byId('stage').innerText=byId('run').innerText=currentLog.name+' · '+t+'  ·  '+Math.floor((new Date().getTime()-started)/1000)+' 秒';
+    return;
+   }
+   var f=root+'\\Weekly SOP\\state\\ui\\'+ticket+'.json';
+   var missing=!fs.FileExists(f);
+   if(missing&&replyWaits++<3)return;
+   window.clearInterval(timer);busy=false;proc=null;
+   if(missing){
+    if(active!=='AutoRun')throw Error('未收到執行結果，請重新開啟程式讀取狀態，並查看完整報告。');
+    // Never repeat a write operation when only its UI reply went missing.
+    recoverRun={start:started,previous:last.auto&&last.auto.runId};
+    logStep('未收到巡檢回覆，正在重新讀取報告。');
+    launch('Status');return;
+   }
+   var r=read(f);fs.DeleteFile(f);
+   if(recoverRun&&!r.running){
+    var expected=recoverRun;recoverRun=null;
+    if(r.level==='error'||!r.auto||r.auto.runId===expected.previous||!(Date.parse(r.auto.startedAt)>=expected.start-1000)){
+     throw Error('未能確認本次巡檢結果，請查看完整報告與歷史紀錄。');
+    }
+    active='AutoRun';r.level=r.auto.level;r.message=r.auto.message;
+   }
+   render(r);
+   if(testMode)selfCheck(r);
+ }catch(e){fail(e);}
+}
+function launch(op,label){
+ if(busy||!allowed(op)||!/^[a-zA-Z]+$/.test(op))return;
+ beginLog(op,label);
+ try{
+   if(op==='Legacy'){
+    shell.Run('"' + shell.ExpandEnvironmentStrings('%SystemRoot%')+'\\System32\\mshta.exe" "' +home+'\\Weekly SOP Launcher.hta"',1,false);
+    finishLog('ok','已開啟分輪、AI 觀測與發布工具。');return;
+   }
+   if(op==='Cloud'||op==='Clients'||op==='Folder'){
+    if(op==='Cloud')shell.Run('https://console.cloud.google.com/apis/library/searchconsole.googleapis.com',1,false);
+    else if(op==='Clients')shell.Run('https://console.cloud.google.com/auth/clients',1,false);
+    else openLocal('GSC/'+(last.pending||last.archive).day);
+    var opened={Cloud:'已開啟 Search Console API 設定頁。',Clients:'已開啟 OAuth 用戶端設定頁。',Latest:'已開啟最新行動報告。',Folder:'已開啟本批資料夾。'};
+    byId('stage').innerText=opened[op];finishLog('ok',opened[op]);return;
+   }
+   if(op==='Setup'&&!fs.FileExists(home+'\\credentials\\gsc-oauth-client.json'))op='SetupFile';
+   started=new Date().getTime();ticket=started+'-'+Math.floor(1e7*Math.random());active=op;
+   var cmd='pwsh.exe -NoLogo -NoProfile -STA -WindowStyle Hidden -File "'+home+'\\run-weekly-seo.ps1" -Action '+op+' -Ticket '+ticket;
+   if(op==='Adopt'||op==='Defer'){
+    if(!/^[a-f0-9]{8}$/.test(last.auto.runId)||!/^[a-f0-9]{64}$/.test(last.auto.candidate.plan))throw Error('批次資料無效，請重新巡檢。');
+    cmd+=' -RunId '+last.auto.runId+' -PlanHash '+last.auto.candidate.plan;
+   }
+   busy=true;buttons();byId('notice').className='';byId('headline').innerText='執行中';
+   byId('stage').innerText=byId('run').innerText=currentLog.name+' · 執行中';
+   if(op==='Report'||op==='Force'||op==='AutoRun')tiles('處理中');
+   if(op==='AutoRun'){
+    meter(0,0,'正在準備本次巡檢');
+    byId('attention').innerText=byId('counts').innerText='';
+    byId('decision').style.display=byId('fixAuth').style.display=byId('fixInbox').style.display='none';
+   }
+   replyWaits=0;
+   var request=ticket;
+   proc=shell.Exec(cmd);timer=window.setInterval(function(){if(ticket===request)poll();},350);
+ }catch(e){fail(e);}
+}
+function selfCheck(result){
+ var scales=[90,100,110,125,140], widths=[560,920],checks=[];
+ function sample(j){
+  window.resizeTo(widths[j],650);
+  window.setTimeout(function(){
+  for(var i=0;i<scales.length;i++){
+   font(scales[i],false);
+   var doc=document.documentElement;
+   for(var n=0;n<2;n++){
+    byId('more').style.display=n?'block':'none';
+    checks.push({scale:scales[i],settings:!!n,width:doc.clientWidth,overflow:doc.scrollWidth>doc.clientWidth+2,reachable:byId('toggle').getBoundingClientRect().bottom<=doc.scrollHeight+2});
+   }
+  }
+   if(j+1<widths.length){sample(j+1);return;}
+   var f=fs.CreateTextFile(root+'\\Weekly SOP\\state\\hta-check.json',true,true);
+   var batch=result.pending||result.archive;
+   f.Write(JSON.stringify({version:document.documentMode,level:result.level,checks:checks,operation:byId('primary').getAttribute('data-op'),
+     folder:batch&&fs.FolderExists(localPath('GSC/'+batch.day)),latest:result.latest&&fs.FileExists(localPath('Weekly SOP/reports/'+result.latest+'/index.html')),
+     downloadButton:!byId('primary').disabled,progress:!!byId('stage').innerText,next:byId('next').getAttribute('data-op')}));f.Close();window.close();
+  },250);
+ }
+ sample(0);
+}
+window.onload=function(){
+ try{
+  shell=new ActiveXObject('WScript.Shell');fs=new ActiveXObject('Scripting.FileSystemObject');
+  home=fs.GetParentFolderName(decodeURIComponent(window.location.pathname).replace(/\//g,'\\').replace(/^\\+(?=[a-z]:)/i,''));
+  root=fs.GetParentFolderName(home);testMode=shell.Environment('PROCESS')('WEEKLY_HTA_TEST')==='1';
+  if(!testMode)window.resizeTo(Math.min(screen.availWidth,980),Math.min(screen.availHeight,970));
+  var scale=110;try{scale=shell.RegRead('HKCU\\Software\\CurtainOnline\\WeeklySOP\\Font');}catch(ignore){}
+  font(scale,false);
+  var b=document.getElementsByTagName('button');
+  for(var i=0;i<b.length;i++){
+    if(b[i].getAttribute('data-op'))b[i].onclick=function(){launch(this.getAttribute('data-op'),this.innerText);};
+    if(b[i].parentNode.id==='fonts')b[i].onclick=function(){font(parseInt(this.innerText,10),true);};
+  }
+  launch('Status');
+ }catch(e){fail(e);}
+};
+</script>
+</body>
+</html>

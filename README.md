@@ -175,8 +175,11 @@ npm.cmd run seo:preflight
 - 備份：`private/backups/pricing-rules-*.php`
 - 稽核紀錄：`private/logs/audit-YYYY-MM.log`
 
-## Weekly SOP
+## Weekly SOP 2.0
 
-- 主要資料夾：`Weekly SOP/`
-- 最新報表快照：`Weekly SOP/latest/`
-- 歷史報表封存：`Weekly SOP/reports/`
+從 [Windows 入口](<Weekly SOP/Curtain online SOP UI.cmd>) 啟動，按「立即執行」才開始巡檢。詳見[安裝與操作手冊](<Weekly SOP/README.md>)及[逐頁優化程序](<Weekly SOP/2026-12-17-網頁優化內容與執行程序.md>)。
+
+- `GSC/YYYY-MM-DD/` 依台灣執行日保存一般搜尋及生成式 AI 四份 Excel。
+- `Weekly SOP/state/good.json` 指向最近成功批次，報告在 `Weekly SOP/reports/auto-<巡檢碼>/index.html`，歷史列表在 `Weekly SOP/history/v2/index.html`。
+- `Weekly SOP/latest/` 保存已採用工作及正式基準。請先核對佇列狀態，避免重做已發布輪次。
+- 本機報表、收件匣、授權與收據不隨 Git 發布，也不放入網站輸出。

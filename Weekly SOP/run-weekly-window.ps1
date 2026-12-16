@@ -5,7 +5,8 @@
   [string]$RuntimeRoot,
   [ValidateSet('auto', 'api', 'manual_zip')]
   [string]$ImportSource = 'auto',
-  [switch]$RepairIncompleteCurrentEndDate
+  [switch]$RepairIncompleteCurrentEndDate,
+  [string]$FinalDownloadId = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -340,6 +341,41 @@ function Read-DateRangeFromInputName {
   } catch {
     throw "Invalid date range in ZIP filename '$Name': $($_.Exception.Message)"
   }
+}
+
+function Get-VerifiedFinalDownload {
+  param([string]$Id, [string]$Start, [string]$End, [string]$ImportKind)
+  if ($Id -cnotmatch '^[a-f0-9]{8}$' -or $ImportKind -ne 'api' -or
+      [string]::IsNullOrWhiteSpace($RuntimeRoot) -or $weeklyRoot.TrimEnd('\', '/') -eq $PSScriptRoot) {
+    throw 'A Final download receipt can only be used for an isolated API import.'
+  }
+  $receiptPath = Join-Path $PSScriptRoot "state\archives\$Id.json"
+  $batch = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  $cutoff = [datetime]::ParseExact($End, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+  $todayPT = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([datetime]::UtcNow, 'America/Los_Angeles').Date
+  if ($batch.runId -cne $Id -or $batch.source -cne 'api' -or $batch.dataState -cne 'final' -or
+      $batch.searchType -cne 'web' -or $batch.property -cne 'https://online.hong-sen.com/' -or
+      $batch.property -cne $siteConfig.gscProperty -or $batch.end -ne $End -or $cutoff -ge $todayPT -or
+      @($batch.files).Count -ne 4 -or $batch.taipeiDate -notmatch '^\d{4}-\d{2}-\d{2}$' -or
+      $batch.webEnd -notmatch '^\d{4}-\d{2}-\d{2}$' -or $batch.aiEnd -notmatch '^\d{4}-\d{2}-\d{2}$' -or
+      $End -ne (@($batch.webEnd, $batch.aiEnd) | Sort-Object | Select-Object -First 1)) {
+    throw 'GSC Final receipt does not match this site, report type or common cutoff.'
+  }
+  foreach ($kind in @('Web', 'AI')) {
+    foreach ($days in @(7, 28)) {
+      $items = @($batch.files | Where-Object { $_.kind -eq $kind -and $_.days -eq $days })
+      $expected = "GSC/$($batch.taipeiDate)/CurtainOnline-$kind-${days}day-$Id.xlsx"
+      $expectedStart = $cutoff.AddDays(1 - $days).ToString('yyyy-MM-dd')
+      if ($items.Count -ne 1 -or $items[0].verified -isnot [bool] -or !$items[0].verified -or
+          $items[0].sha256 -notmatch '^[0-9a-f]{64}$' -or $items[0].path -cne $expected -or
+          $items[0].start -ne $expectedStart -or $items[0].end -ne $End -or
+          ($days -eq $actualWindow.Days -and $Start -ne $expectedStart) -or
+          (Get-FileSha256 -Path (Join-Path $repoRoot $expected)) -ne $items[0].sha256) {
+        throw "GSC Final workbook binding failed: $kind $days."
+      }
+    }
+  }
+  return [ordered]@{ download_id = $Id; receipt_sha256 = Get-FileSha256 -Path $receiptPath; cutoff = $End; data_state = 'final'; timezone = 'America/Los_Angeles' }
 }
 
 function Test-CompleteDateRange {
@@ -962,6 +998,9 @@ try {
   $todayTaipei = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId((Get-Date), $timezoneId).Date
   $latestAllowedEnd = $todayTaipei.AddDays(-$dataLagDays)
   $rangeLagValid = $rangeComplete -and ([datetime]::ParseExact($actualWindow.EndDate, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) -le $latestAllowedEnd)
+  $verifiedFinal = if ($FinalDownloadId) {
+    Get-VerifiedFinalDownload -Id $FinalDownloadId -Start $actualWindow.StartDate -End $actualWindow.EndDate -ImportKind $resolvedImportSource
+  } else { $null }
   $previousManifestPath = Join-Path $latestDir 'weekly-sop-last-run.json'
   $previousManifest = if (Test-Path -LiteralPath $previousManifestPath -PathType Leaf) { Get-Content -LiteralPath $previousManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json } else { $null }
   if ($rangeComplete -and $previousManifest) {
@@ -994,7 +1033,7 @@ try {
       }
     }
   }
-  $dataConfidence = if ($rangeLagValid -and $queryPageAfter -and $baselineExists -and $qualityWarnings.Count -eq 0 -and $diagnosticsComplete) { 'decision_ready' } else { 'monitor_only' }
+  $dataConfidence = if ($rangeComplete -and ($rangeLagValid -or $verifiedFinal) -and $queryPageAfter -and $baselineExists -and $qualityWarnings.Count -eq 0 -and $diagnosticsComplete) { 'decision_ready' } else { 'monitor_only' }
   if (-not $diagnosticsComplete) {
     $qualityWarnings += "Five diagnostic dimensions are required for a formal strategy cycle; missing=$($missingDiagnosticKinds -join ',')."
   }
@@ -1291,6 +1330,7 @@ try {
     report_folder = $relativeRunDir
     run_summary = $relativeSummaryPath
   }
+  if ($verifiedFinal) { $runManifest['final_download'] = $verifiedFinal }
   Write-RunManifest -Path (Join-Path $latestRoot 'weekly-sop-last-run.json') -Data $runManifest
   Write-RunManifest -Path (Join-Path $latestDir 'weekly-sop-last-run.json') -Data $runManifest
 

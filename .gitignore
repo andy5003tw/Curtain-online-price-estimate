@@ -1,5 +1,6 @@
 node_modules/
 .next/
+next-env.d.ts
 out/
 build/
 dist/
@@ -8,6 +9,11 @@ coverage/
 *.log
 *.pid
 .upload-out-files.txt
+
+# Local image compression inputs and high-resolution recovery backups.
+# The production WebP copies under public/ remain tracked.
+source/
+download/
 
 # Local environment and secrets
 .env*
@@ -25,9 +31,33 @@ secrets.*
 credentials.*
 *.token
 
-# Weekly SOP: local operational data (do not upload to GitHub)
-Weekly SOP/
+# Weekly SOP: publish the launcher, code, tests and selected guides only.
+Weekly SOP/*
+!Weekly SOP/
+!Weekly SOP/*.cmd
+!Weekly SOP/*.hta
+!Weekly SOP/*.ps1
+!Weekly SOP/*change-log.md
+!Weekly SOP/config/
+!Weekly SOP/config/*.json
+!Weekly SOP/package.json
+!Weekly SOP/package-lock.json
+!Weekly SOP/weekly-seo.mjs
+!Weekly SOP/lib/
+Weekly SOP/lib/*
+!Weekly SOP/lib/*.mjs
+!Weekly SOP/tests/
+Weekly SOP/tests/*
+!Weekly SOP/tests/*.test.mjs
+!Weekly SOP/tests/*.ps1
+!Weekly SOP/README.md
+!Weekly SOP/2026-12-17-Weekly-SOP-2.0-GSC與SEO-GEO-Schema優化規劃.md
+!Weekly SOP/2026-12-17-網頁優化內容與執行程序.md
+!Weekly SOP/Weekly-SOP-2.0-驗收紀錄.md
 plan.md
+
+# Local Google Search Console exports
+/GSC/
 
 private/users.php
 private/pricing-rules.php

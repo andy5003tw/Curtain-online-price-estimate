@@ -613,7 +613,7 @@ export default function HomePage() {
 
               <div className="faq-side-contact-info">
                 <div>📞 門市專線：02-8972-7322</div>
-                <div style={{ marginTop: '0.2rem' }}>⏰ 服務時間：週一至週六 09:00 - 18:00</div>
+                <div style={{ marginTop: '0.2rem' }}>⏰ 服務時間：{businessEvidence.businessHours.display}</div>
               </div>
             </aside>
           </div>
